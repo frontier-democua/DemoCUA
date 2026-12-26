@@ -7,11 +7,11 @@
 <title>DemoCUA · 让通用模型更可靠地完成科研任务</title>
 <meta name="description" content="DemoCUA 自动整合手册、教程和源代码，快速构建可检索、可追溯的领域知识库。通用模型按需查阅原文，核对科研软件的操作步骤、选择数据分析方法并验证结果。">
 <link rel="icon" href="../assets/mark.svg">
-<link rel="stylesheet" href="../style.css?v=study7">
+<link rel="stylesheet" href="../style.css?v=headings-1">
 <link rel="preload" href="../assets/field.webp" as="image">
-<script defer src="../data/data.js?v=demo-en1"></script>
-<script defer src="../data/bio-studies.js?v=20261223-traces"></script>
-<script defer src="../app.js?v=demo-viewer-1"></script>
+<script defer src="../data/data.js?v=headings-1"></script>
+<script defer src="../data/bio-studies.js?v=headings-1"></script>
+<script defer src="../app.js?v=headings-1"></script>
 <script defer src="../search-study.js?v=study7"></script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="DemoCUA · 让通用模型更可靠地完成科研任务">
@@ -77,7 +77,7 @@
 <section class="block" id="architecture" aria-labelledby="architecture-title">
 <div class="wrap">
 <div class="kicker"><span></span>SYSTEM ARCHITECTURE</div>
-<h2 id="architecture-title"><span>智能体如何</span><wbr><span>使用领域知识？</span></h2>
+<h2 id="architecture-title"><span>领域知识库</span><wbr><span>与智能体执行框架</span></h2>
 <p class="lead"><b>Demo Forge</b> 将教材、手册、教程和源代码整理成知识卡片，存入共享知识库 <b>Demo Library</b>。<b>Demo Viewer</b> 根据问题检索卡片，优先返回最相关的原文和配图。智能体通过 <b>Agent Harness</b> 查阅资料，决定如何操作软件或分析数据。</p>
 
 <figure id="systemMap" class="sys-map" aria-label="DemoCUA 整体架构与交互示例">
@@ -171,7 +171,7 @@
 <section class="block" id="forge">
 <div class="wrap">
 <div class="kicker"><span></span>DEMO FORGE</div>
-<h2>从关键词到领域知识库</h2>
+<h2>领域知识库的自动构建</h2>
 <p class="lead">输入学科主题、关键词或软件名称，Demo Forge 自动搜集专业资料，对照目录补采缺失章节，生成可追溯的知识卡片。</p>
 <div class="pipe" id="pipeline">
 <article>
@@ -215,7 +215,7 @@
 <section class="block" id="retrieval">
 <div class="wrap">
 <div class="kicker"><span></span>DEMO VIEWER</div>
-<h2>换个说法，也能找到关键原文</h2>
+<h2>检索精度与稳定性</h2>
 <p class="lead">Demo Viewer 支持关键词检索和语义检索。在 OSWorld-Science 开发集的 600 次查询中，单用关键词有 418 次在前五条结果中找到直接答案。加入语义检索和多模型精排后，命中次数升至 <b>542 次</b>，净增 <b>124 次</b>。Recall@5 从 <b>69.67%</b> 提高到 <b>90.33%</b>。</p>
 <div class="retrieval-protocol"><span>生物医学与地球科学 · 各 100 题</span><span>每题 3 种问法</span><span>共 41,189 张开发集卡片</span></div>
 <div class="subhead retrieval-controls">
@@ -229,18 +229,18 @@
 <p id="metricNote" class="caption"></p>
 </details>
 <div class="paired">
-<h3>同一道题，三种问法</h3>
+<h3>不同问法下的命中分布</h3>
 <p class="caption">同一道题改用三种问法，分别检查前五条结果中是否有直接答案。</p>
 <div class="split stability"><div><div id="pairStats" aria-live="polite"></div><div id="pairLegend"></div></div>
 <div><div id="grids"></div><p id="pairHint" class="caption"></p></div></div>
 </div>
 <aside class="insights" aria-labelledby="retrieval-analysis">
-<h3 id="retrieval-analysis">多模型精排改进了哪些查询？</h3>
+<h3 id="retrieval-analysis">多模型精排的检索增益</h3>
 <ul class="brief-list" id="retrievalNotes" aria-live="polite"></ul>
 </aside>
 <div class="explorer split">
 <div class="question">
-<h3>对比不同问法的检索结果</h3>
+<h3>不同问法下的原文排名</h3>
 <select id="example" aria-label="检索示例"></select>
 <div id="variants"></div>
 </div>
@@ -252,7 +252,7 @@
 <section class="block tint" id="library" aria-labelledby="libraryTitle">
 <div class="wrap">
 <div class="kicker"><span></span>DEMO LIBRARY</div>
-<h2 id="libraryTitle">从知识卡片追溯到原文</h2>
+<h2 id="libraryTitle">知识卡片与原文溯源</h2>
 <p class="lead">Demo Library 覆盖 6 款科学软件和 6 个生物医学方向，共有 <b id="libraryUnique">213,724</b> 张可检索知识卡片。卡片保留方法说明、操作步骤和出处，方便模型核对适用条件。</p>
 <div id="libraryTabs" role="group" aria-label="选择资料库"></div>
 <div class="library split">
@@ -262,12 +262,13 @@
   <div id="libraries" role="group" aria-label="选择子库与案例"></div>
   <p class="caption" id="scope"></p>
 </div>
-<article class="gallery" id="caseReader" aria-labelledby="viewQuestion">
+<article class="gallery" id="caseReader" aria-labelledby="cardTitle">
   <div class="subhead">
     <h3 id="viewName"></h3>
     <div id="viewTabs" class="tabs" role="group" aria-label="阅读知识卡片或核对原文"></div>
   </div>
-  <h4 id="viewQuestion"></h4>
+  <h4 id="cardTitle"></h4>
+  <p class="card-question"><span>示例提问</span> <q id="viewQuestion"></q></p>
   <div id="reading" role="region" aria-live="polite" aria-atomic="true"></div>
   <button type="button" id="cardCitation" aria-controls="reading"><svg aria-hidden="true"><use href="#document"/></svg><span></span><b>核对原文 →</b></button>
   <div class="viewer-disclosure">
@@ -289,7 +290,7 @@
 <section class="block dark" id="harness">
 <div class="wrap">
 <div class="kicker"><span></span>AGENT HARNESS</div>
-<h2>从查阅资料到验证结果</h2>
+<h2>任务执行中的检索与验证</h2>
 <p class="lead">Agent Harness 将智能体的问题发给 Demo Viewer，取回相关原文和配图。操作软件时，智能体可以对照手册调整设置，再检查界面变化。分析数据时，它可以参考示例修改代码，运行后检查输出。</p>
 <div class="loop">
 <div><b>了解任务</b><span>查看界面或数据</span></div><i></i>
@@ -299,7 +300,7 @@
 </div>
 <div class="hcase split">
 <div><div class="eyetag">QGIS · 道路中心线</div>
-<h3>地图上的交点能否用于路径规划？</h3>
+<h3>共享节点与路网连通性</h3>
 <p>路段在画面上相交，未必能让路径规划算法找到通路。第二次检索返回的路口示意图标出了四条路段共用的节点。6.1-terra 据此把相接路段的端点坐标设为相同值，写入 QGIS 图层。</p>
 <blockquote lang="en">“can snap adjoining centerlines into a connected network”<a href="https://dbishal13.github.io/Road-Centerline/" target="_blank" rel="noreferrer">Road Centerline · 第 2 次检索，排名第 1</a></blockquote>
 <div class="outcome"><strong>0.9775</strong><span>路网整体连通<br>路径相似度（APLS）高于 0.88</span></div>
@@ -334,11 +335,11 @@
 <div class="bench-chart" id="breakChart"></div><p class="caption" id="breakNote"></p>
 </div></div>
 <aside class="insights" aria-labelledby="sb-analysis">
-<h3 id="sb-analysis">检索在哪些任务上带来了变化？</h3>
+<h3 id="sb-analysis">检索对操作选择与执行稳定性的影响</h3>
 <ul class="brief-list" id="finding">
-<li><b>通过率的提升也体现在重复执行中。</b>三种模型各测 168 题，共 504 个模型与任务组合。启用 RAG 后，三轮均通过的组合从 396 个增至 413 个。两项评测的六组模型对照中，三轮均通过的任务数都有增加。</li>
-<li><b>相同的操作难点会出现在不同模型上。</b>手册帮模型区分相似的光照预设，教程补齐了选中星系后前往目标的步骤。三种模型各测三轮，<a href="#traces" data-story="2">环境光设置</a>和<a href="#celestia" data-story="0">星系导航</a>分别从 1/9 和 4/9 提升至 9/9。</li>
-<li><b>检索的价值也可能体现在执行路径上。</b>同样是查找<a href="#traces" data-story="1">删除变量</a>的入口，HY4 从三轮均未通过变为三轮均通过，原本就能完成任务的 6.1-sol 则能直接定位按钮。<a href="#traces" data-story="3">三维绘图</a>中，HY4 借用球面示例的写法，省去了拆分方程的步骤。</li>
+<li><b>三轮均通过的模型与任务组合净增 17 个。</b>三个模型各测 168 题，共 504 个组合。启用 RAG 后，三轮均通过的组合从 396 个增至 413 个。</li>
+<li><b>相同的操作指引在三个模型上均有效。</b>手册帮模型区分相似的光照预设，教程补齐了选中星系后前往目标的步骤。三种模型各测三轮，<a href="#traces" data-story="2">环境光设置</a>和<a href="#celestia" data-story="0">星系导航</a>分别从 1/9 和 4/9 提升至 9/9。</li>
+<li><b>检索改变了模型的操作路径。</b>同样是查找<a href="#traces" data-story="1">删除变量</a>的入口，HY4 从三轮均未通过变为三轮均通过，原本就能完成任务的 6.1-sol 则能直接定位按钮。<a href="#traces" data-story="3">三维绘图</a>中，HY4 借用球面示例的写法，省去了拆分方程的步骤。</li>
 </ul>
 </aside>
 <details id="more"><summary>查看逐轮成绩与各软件的通过率</summary><div id="raw"></div></details>
@@ -361,22 +362,22 @@
 <div class="bench-chart" id="bioBody"></div><p class="caption" id="bioChartNote"></p>
 </div></div>
 <aside class="insights" aria-labelledby="bio-analysis">
-<h3 id="bio-analysis" aria-live="polite">6.1-sol · 哪些方法值得保留？</h3>
+<h3 id="bio-analysis" aria-live="polite">6.1-sol · 批次校正与图像配准</h3>
 <p class="obs-hb-label">达标题数（共 13 题）· 无检索 → 启用检索</p>
 <div id="solFindings"><div class="obs-hb" aria-label="13 道题中达到各标准的题目数，无检索与启用检索对比"><div><span>至少一轮</span><b>11 <i>→</i> <em>11</em></b></div><div><span>至少两轮</span><b>9 <i>→</i> <em>11</em></b></div><div><span>三轮均通过</span><b>8 <i>→</i> <em>9</em></b></div></div>
 <ul class="brief-list">
-<li><b>任务覆盖相同，重复成功更多。</b>至少一次成功的题数都是 11 道。启用 RAG 后，能连续三轮通过的题目从 8 道增至 9 道。</li>
-<li><b>从文档中找到方法，再用数据检验。</b>在<a href="#multiome" id="toMultiome">单细胞整合</a>中，模型用两次验证决定是否保留校正方案。在<a href="#spatial-case" id="toSpatial">空间标注</a>中，模型借助文档核对配准条件，三轮的脑区 F1 均高于无检索组。</li>
+<li><b>三轮均通过的题数增加。</b>至少一次成功的题数都是 11 道。启用 RAG 后，能连续三轮通过的题目从 8 道增至 9 道。</li>
+<li><b>检索结果为方法验证提供了依据。</b>在<a href="#multiome" id="toMultiome">单细胞整合</a>中，模型用两次验证决定是否保留校正方案。在<a href="#spatial-case" id="toSpatial">空间标注</a>中，模型借助文档核对配准条件，三轮的脑区 F1 均高于无检索组。</li>
 </ul></div>
 <div id="terraFindings" hidden><div class="obs-hb" aria-label="13 道题中达到各标准的题目数，无检索与启用检索对比"><div><span>至少一轮</span><b>12 <i>→</i> <em>13</em></b></div><div><span>至少两轮</span><b>9 <i>→</i> <em>11</em></b></div><div><span>三轮均通过</span><b>6 <i>→</i> <em>7</em></b></div></div>
 <ul class="brief-list">
-<li><b>检索既能拓宽覆盖，也能帮助重复完成任务。</b>启用 RAG 后，13 道题都至少通过了一次，其中 7 道题三轮均通过。</li>
-<li><b>先描述目标，再查找方法。</b>在<a href="#pgx" id="toPgx">酶变异功能预测</a>中，6.1-terra 提问时没有指定指标名，检索到特征向量中心性后将它用于最终预测。在<a href="#admet" id="toAdmet">分子性质预测</a>中，检索到的规则用于验证候选方案。</li>
+<li><b>13 道任务均至少通过一轮。</b>启用 RAG 后，三轮均通过的题数从 6 道增至 7 道。</li>
+<li><b>检索帮助模型选择特征和验证方法。</b>在<a href="#pgx" id="toPgx">酶变异功能预测</a>中，6.1-terra 提问时没有指定指标名，检索到特征向量中心性后将它用于最终预测。在<a href="#admet" id="toAdmet">分子性质预测</a>中，检索到的规则用于验证候选方案。</li>
 </ul></div>
 <div id="sol62Findings" hidden><div class="obs-hb" aria-label="13 道题中达到各标准的题目数，无检索与启用检索对比"><div><span>至少一轮</span><b>13 <i>→</i> <em>13</em></b></div><div><span>至少两轮</span><b>12 <i>→</i> <em>11</em></b></div><div><span>三轮均通过</span><b>8 <i>→</i> <em>9</em></b></div></div>
 <ul class="brief-list">
 <li><b>整体通过率保持在 84.62%。</b>两组均通过 33/39 次。启用检索后，4 道题各多通过 1 次，另 3 道题合计少通过 4 次。<button type="button" id="seeSol62Tasks" aria-controls="bioBody">查看逐题对照</button></li>
-<li><b>逐题看，部分任务的成功更稳定。</b>无检索时恰好通过两轮的 4 道题中，有 3 道在启用检索后三轮均通过。合计 13 道题，三轮均通过的题数净增 1 道，至少通过两轮的题数净减 1 道。</li>
+<li><b>三轮均通过的题数从 8 道增至 9 道。</b>无检索时恰好通过两轮的 4 道题中，有 3 道在启用检索后三轮均通过。在全部 13 道题中，至少通过两轮的题数净减 1 道。</li>
 </ul></div>
 </aside>
 <details id="bioMore"><summary>查看逐轮成绩</summary><div id="bioRaw"></div></details>
@@ -387,7 +388,7 @@
   <div class="study-heading">
     <div class="kicker"><span></span>ScienceBoard-Verified · 6.1-terra</div>
   </div>
-  <h2 id="sourceTitle">离线检索为什么比<wbr><span>在线搜索更有效？</span></h2>
+  <h2 id="sourceTitle"><span>在线搜索</span><wbr><span>与离线检索对比</span></h2>
   <p class="lead">我们让 6.1-terra 在三种设置下各做三轮，每轮都是同样的 168 道题。无检索时，通过率为 85.52%，在线搜索公开文档时为 84.72%。检索 DemoCUA 预先整理的知识库时，<b>通过率达到 87.10%，连续三轮领先</b>。</p>
   <div class="study-board">
     <div class="study-toolbar">
@@ -414,14 +415,14 @@
     <p id="sourceContrast" aria-live="polite" aria-atomic="true"></p>
   </div>
   <div class="study-read" id="search-analysis">
-    <h3>离线检索找到了手册没写的画法</h3>
+    <h3>实测示例证实 KAlgebra 支持隐式方程绘图</h3>
     <p>我们让模型在 KAlgebra 中画球面、单叶双曲面和斜圆柱面，每种画三次。我们对比了两组模型每次绘图前最先看到的 5 条检索结果。</p>
     <p>在线组的 9 次尝试中，有 3 次搜到的全是<b>同一手册首页的 5 种语言版本</b>。离线组每次只看到 1 条首页，其余 4 条来自手册正文、源码或实测示例。</p>
     <p>DemoCUA 建库时会合并重复段落，补充手册里没有的实测示例。检索时，Demo Viewer 同时匹配关键词和语义，把与问题最相关的段落排在前面。</p>
     <p>以画球面为例，按手册介绍的方法，上下两半要分开画。离线检索找到的示例表明，在 KAlgebra 22.12.3 中，输入一个隐式方程 <code>x² + y² + z² = 4</code> 就能<b>画出整个球面</b>。</p>
     <div class="study-mechanism">
       <figure class="study-sources">
-        <figcaption>第一次检索的结果来自哪里？</figcaption>
+        <figcaption>首次检索结果的来源分布</figcaption>
         <div class="mix-key"><span>手册首页</span><span>手册正文</span><span>源码与示例</span></div>
         <div class="mix-row">
           <b>在线搜索</b>
@@ -438,7 +439,7 @@
         <p>三道题各做三次，每次取 5 条，每组共 45 条。在线搜索有 <b>34 条</b>是手册首页。离线检索有 <b>24 条</b>来自源码或绘图示例。</p>
       </figure>
       <figure class="study-first">
-        <figcaption>模型一开始就用了隐式方程吗？</figcaption>
+        <figcaption>首次输入的公式与任务结果</figcaption>
         <table aria-label="KAlgebra 三道曲面题的首次输入、通过次数和平均回合数">
           <thead><tr><th scope="col">检索方式</th><th scope="col">首个公式<wbr>是隐式方程</th><th scope="col">通过次数</th><th scope="col">平均回合</th></tr></thead>
           <tbody>
@@ -450,7 +451,7 @@
         <p>在线组只有 1 次先用了隐式方程，也只有这次通过。离线组 <b>9 次都先用了隐式方程，最终全部通过</b>。</p>
       </figure>
     </div>
-    <p class="study-pivot"><b>模型拿到示例后，下一步做了什么？</b>画球面的三轮里，Demo Viewer 每次都把同一个实测示例排在前三。模型下一回合就照着输入，只改了一个数字。</p>
+    <p class="study-pivot">在球面绘图任务中，Demo Viewer 连续三轮将同一条实测示例排在前三。<b>模型每次都在下一回合采用了示例方程</b>，只改动了方程右侧的常数。</p>
   </div>
   <details id="sphereStudy" class="study-case" open>
     <summary>
@@ -471,7 +472,7 @@
     <p class="study-hit-label">第 2 轮 · 第一次检索的前 5 条结果，按原顺序列出摘要</p>
     <div class="study-comparison">
       <div class="study-route">
-        <h4>在线搜索<small>四条结果指向手册首页</small></h4>
+        <h4>在线搜索<small>前五条中有四条是手册首页</small></h4>
         <p>只有<a href="https://docs.kde.org/stable_kf6/en/kalgebra/kalgebra/three-D-graphs.html" target="_blank" rel="noreferrer">第 4 条</a>讲了怎么画图。模型照着手册写了一个公式，但这个公式只能画出上半球。</p>
         <ol class="study-hits" aria-label="第 2 轮首次在线搜索的前五条">
           <li class="home-hit">手册首页 · 英语</li>
@@ -485,7 +486,7 @@
         <p>软件报错后，模型改用参数方程。第 16 回合，屏幕上出现了球面，但模型提交的方程没有通过评测检查。</p>
       </div>
       <div class="study-route">
-        <h4>离线检索<small>第二条就是画球的示例</small></h4>
+        <h4>离线检索<small>球面绘图示例排名第二</small></h4>
         <p>示例里的球半径为 2，题目要求的球半径为 √2。方程右边是半径的平方，所以模型只需把 <b>4 改成 2</b>。</p>
         <ol class="study-hits" aria-label="第 2 轮首次离线检索的前五条">
           <li>三维绘图 · 显式函数</li>
@@ -542,7 +543,7 @@
 <span class="story-target" id="admet"></span><span class="story-target" id="pgx"></span>
 <div class="wrap">
 <div class="kicker"><span></span>TRAJECTORY COMPARISON</div>
-<h2>检索到的知识用在了哪一步？</h2>
+<h2>检索对智能体决策的影响</h2>
 
 <div id="traceTabs" class="wide-tabs" role="group" aria-label="选择对照任务"></div>
 <div id="contrast"></div>
@@ -557,26 +558,26 @@
 </details></div></section>
 <section class="block closing" id="findings"><div class="wrap">
 <div class="kicker"><span></span>TAKEAWAYS</div>
-<h2>关于 RAG 的六点观察与思考</h2>
-<p class="obs-lead">启用检索后，ScienceBoard 的整体通过率从 <b>83.99% 提升至 85.98%</b>，HyBioBench 从 <b>75.21% 提升至 81.20%</b>。这些收益来自哪里，又会怎样随模型和任务变化？</p>
+<h2>主要发现与启示</h2>
+<p class="obs-lead">启用检索后，ScienceBoard 的整体通过率从 <b>83.99% 提升至 85.98%</b>，HyBioBench 从 <b>75.21% 提升至 81.20%</b>。在两个评测集的六组模型对照中，三轮均通过的任务数都有增加。</p>
 <ol class="conclusions" role="list"><li><article id="observation-1" aria-labelledby="finding-1">
 <span class="obs-tag" aria-hidden="true">01</span>
-<div class="obs-copy"><h3 id="finding-1">RAG 的重要价值，在于让模型反复做对</h3>
+<div class="obs-copy"><h3 id="finding-1">检索提高了任务执行的稳定性</h3>
 <p>在 ScienceBoard 上，新达到三轮均通过的 33 个模型与任务组合中，<b>27 个此前就成功过一两次</b>。对于需要反复执行的工作流，检索让模型更稳定地发挥已有能力。</p><button class="note-open" data-note="repeatability" aria-haspopup="dialog">查看六组对照</button></div>
 <figure class="obs-plot"><figcaption>ScienceBoard · 达标组合净增数</figcaption><div class="obs-row"><span>至少一轮</span><i style="--origin:0%;--start:0.00000%;--length:11.11111%"></i><strong>+2</strong></div><div class="obs-row"><span>至少两轮</span><i style="--origin:0%;--start:0.00000%;--length:61.11111%"></i><strong>+11</strong></div><div class="obs-row"><span>三轮均通过</span><i style="--origin:0%;--start:0.00000%;--length:94.44444%"></i><strong>+17</strong></div></figure></article></li>
 <li><article id="observation-2" aria-labelledby="finding-2">
 <span class="obs-tag" aria-hidden="true">02</span>
-<div class="obs-copy"><h3 id="finding-2">一个模型的表现，可能预测另一模型的检索收益</h3>
+<div class="obs-copy"><h3 id="finding-2">部分任务在多个模型上都受益于检索</h3>
 <p>在 HY4 无检索时未能三轮全过的 50 题中，有 23 题在检索后表现改善。<span>6.1-sol</span> 和 <span>6.1-terra</span> 在这 23 题上的合并通过率也提升了 <b>12.32 个百分点</b>，在其余 27 题上则没有净收益。</p><button class="note-open" data-note="obsProbe" aria-haspopup="dialog">查看跨模型分组</button></div>
 <figure class="obs-plot obs-delta"><figcaption>两个 6.1 模型的合并通过率变化</figcaption><div class="obs-legend"><span>按 HY4 分组</span><span>无检索</span><span>检索增幅（pp）</span></div><div class="obs-row"><span>有提升 · 23 题</span><span class="obs-base">76.1%</span><i style="--origin:20%;--start:20.00000%;--length:76.99375%"></i><strong>+12.32</strong></div><div class="obs-row negative"><span>未提升 · 27 题</span><span class="obs-base">48.1%</span><i style="--origin:20%;--start:4.56875%;--length:15.43125%"></i><strong>−2.47</strong></div><div class="obs-row"><span>已全过 · 118 题</span><span class="obs-base">97.0%</span><i style="--origin:20%;--start:20.00000%;--length:1.76250%"></i><strong>+0.28</strong></div></figure></article></li>
 <li><article id="observation-3" aria-labelledby="finding-3">
 <span class="obs-tag" aria-hidden="true">03</span>
-<div class="obs-copy"><h3 id="finding-3">更好的检索，降低了模型「知道该怎么问」的门槛</h3>
+<div class="obs-copy"><h3 id="finding-3">混合检索与精排降低了对查询措辞的依赖</h3>
 <p>同一道题换三种说法，三种问法都能找到直接答案的题目占比从 <b>51% 升至 84%</b>。新达标的 73 道题中，60 道原本就有部分问法能命中。现在，换个说法也更容易找到同一条知识。</p><a href="#retrieval">对比四种检索方法</a></div>
 <figure class="obs-plot obs-query"><figcaption>三种问法均在前五条找到答案的题目占比</figcaption><div class="obs-row"><span>关键词检索</span><i style="--origin:0%;--start:0.00000%;--length:51.00000%"></i><strong>51%</strong></div><div class="obs-row"><span>完整检索方案</span><i style="--origin:0%;--start:0.00000%;--length:84.00000%"></i><strong>84%</strong></div><div class="obs-source">OSWorld-Science 开发集 · 200 题 × 3 种问法</div></figure></article></li>
 <li><article id="observation-4" aria-labelledby="finding-4">
 <span class="obs-tag" aria-hidden="true">04</span>
-<div class="obs-copy"><h3 id="finding-4">提前建库、优化排序，能让模型少走弯路</h3>
+<div class="obs-copy"><h3 id="finding-4">提前建库与优化排序有助于减少执行中的试错</h3>
 <p>模型每次最多看到 5 条检索结果。DemoCUA 建库时合并重复内容、补充实测示例，检索时优先返回与当前任务最相关的操作步骤。在 ScienceBoard 上，<span>6.1-terra</span> 使用离线库比在线搜索<b>多通过 12 次</b>。少用的 797 个回合中，<b>约 75% 来自操作与作答环节</b>。</p>
 <a href="#search-vs-recall">查看在线与离线检索对照</a></div>
 <figure class="obs-plot study-mini"><figcaption>每轮通过次数的变化（以无检索为基准）</figcaption>
@@ -585,8 +586,8 @@
 </figure></article></li>
 <li><article id="observation-5" aria-labelledby="finding-5">
 <span class="obs-tag" aria-hidden="true">05</span>
-<div class="obs-copy"><h3 id="finding-5">基模升级可能缩小部分知识缺口，检索需求也在迁移</h3>
-<p>在 <span>6.1-sol</span> 从检索中受益的 10 道题中，<span>6.2-sol</span> 无需检索就能在 <b>5 道题</b>上追平旧版启用检索后的成绩。<span>6.2-sol</span> 从检索中受益的 6 道题，<b>仅 2 道与旧版重合</b>。其余 4 道，旧版无需检索就能三轮全过。</p><div class="gap-links"><button class="note-open" data-note="obsVersion" aria-haspopup="dialog">查看 14 道题的对照</button><a class="to-private" href="#discussion">哪些知识长期值得检索？</a></div></div>
+<div class="obs-copy"><h3 id="finding-5">检索收益随模型版本而变化</h3>
+<p>在 <span>6.1-sol</span> 从检索中受益的 10 道题中，<span>6.2-sol</span> 无需检索就能在 <b>5 道题</b>上追平旧版启用检索后的成绩。<span>6.2-sol</span> 从检索中受益的 6 道题，<b>仅 2 道与旧版重合</b>。其余 4 道，旧版无需检索就能三轮全过。</p><div class="gap-links"><button class="note-open" data-note="obsVersion" aria-haspopup="dialog">查看 14 道题的对照</button><a class="to-private" href="#discussion">企业私有知识的检索价值</a></div></div>
 <figure class="obs-plot obs-shift" aria-label="6.1-sol 有 10 道受益题，6.2-sol 有 6 道，其中 2 道重合">
 <figcaption>ScienceBoard · 检索后通过次数增加的题目</figcaption>
 <div class="gap-grid" aria-hidden="true">
@@ -598,11 +599,11 @@
 </figure></article></li>
 <li id="discussion"><article id="observation-6" aria-labelledby="finding-6">
 <span class="obs-tag" aria-hidden="true">06</span>
-<div class="obs-copy"><h3 id="finding-6">RAG 的长期价值，可能更多来自企业私有知识</h3>
+<div class="obs-copy"><h3 id="finding-6">企业私有知识可能带来更持久的检索收益</h3>
 <p>基模升级可能逐渐补齐公开软件的操作知识。可每当企业修订内部规则，<b>新的知识缺口又会出现</b>。即使模型熟悉每个菜单，也很难仅凭界面推断最新约定。RAG 让模型在执行时就能查到当前适用的规则。</p><a href="#traces" data-story="1">查看公开软件中的类似案例 · KAlgebra</a></div>
 <aside class="obs-plot obs-hypo" aria-label="关于内部规则的可检验假设">
-<h4>如果界面不变，归档规则变了呢？</h4>
-<p>假设公司改用财务月归档报表，软件仍默认按自然月归档。基模升级后，能检索最新内部制度的模型，是否仍比只查软件手册的模型更容易选对周期？</p>
+<h4>企业报表归档周期变更</h4>
+<p>假设企业改用财务月归档，但软件仍默认按自然月生成报表。即使基模升级，查阅最新内部制度仍可能帮助智能体选对归档周期。</p>
 </aside></article></li></ol>
 </div></section>
 </main>
@@ -644,18 +645,18 @@
 <details><summary>轨迹与来源</summary><p>桌面关键帧来自 ScienceBoard-Verified 和 OSWorld-Science 开发集的实际操作记录。HyBioBench 按模型有效回复编号，摘录检索结果、后续操作与分项得分。对照轨迹选取同一任务、同一轮次的两次独立运行，未固定相同的随机种子。案例用于说明执行过程，整体表现以全部参评任务的统计为准。</p></details>
 </section>
 <section id="sourceMethods" hidden>
-<h2 id="sourceMethodsTitle">在线搜索和离线检索怎么比？</h2>
+<h2 id="sourceMethodsTitle">在线搜索与离线检索的评测设计</h2>
 <p>我们用 6.1-terra 测试了三种设置。无检索组独立作答，在线组实时搜索指定的公开文档网站，离线组查询预先建好的 Demo Library。三组都做同样的 168 道 ScienceBoard-Verified 任务，每道做三次，每组共 504 次。每次最多 50 回合，两个检索组最多各查 10 次。</p>
-<h3>如何评分？</h3>
+<h3>评分规则</h3>
 <p>三组沿用主表的评分规则。答案内容和精度正确，仅因单位、量词、额外解释或千分位分隔符被判错的，我们改判为通过。无检索组补回 10 次，在线组和离线组各补回 9 次。Lean 保留原判。</p>
-<h3>为什么离线组的成绩和主表略有不同？</h3>
+<h3>离线组与主实验的批次差异</h3>
 <p>无检索组沿用主表数据。我们另外测试了在线搜索，离线检索则用了另一批运行记录。复核后，这批离线记录比主表多通过 1 次。两组检索用的提示语和资料范围也有差别，各轮未固定相同的随机种子。这次比较的是两套完整方案，无法单独算出去重或排序各贡献了多少。</p>
-<h3>通过率和回合数相差多少？</h3>
+<h3>通过率与回合数的差异及置信区间</h3>
 <p>离线组的通过率比在线组高 2.38 个百分点，95% 置信区间为 −0.40 至 +5.36 个百分点。每次尝试平均少用 1.58 回合，95% 置信区间为少用 0.90 至 2.26 回合。我们按题配对抽样 20,000 次，每次抽中一道题就保留各组在该题上的三轮结果。</p>
 <p>平均回合数包括全部尝试，图中各项分别四舍五入。离线组共少用 797 回合，其中 596 回合省在操作与作答上。只看两组都连续三轮通过的 133 道题，在线组共用 3,610 回合，离线组共用 3,140 回合。</p>
-<h3>手册首页有多常重复出现？</h3>
+<h3>首次检索中的手册首页重复情况</h3>
 <p>KAlgebra 共 31 道题，每组尝试 93 次。我们逐次查看第一次检索的结果，把不同语言和版本的同一本手册首页算作同一页。在线组有 81 次看到重复首页。离线组每次最多看到 1 条首页。</p>
-<h3>三道曲面题的图表怎么看？</h3>
+<h3>三道曲面绘图题的统计口径</h3>
 <p>A-03、C-14 和 C-17 都无法用一个 z = f(x, y) 画出完整曲面。每组 9 次尝试，我们每次取首次检索的前 5 条结果，按来源分类。手册正文包括章节及其文档源文件。离线组的 24 条源码与示例中，10 条是程序源码，14 条是绘图示例或实测记录。分类只说明资料来自哪里。</p>
 <p>我们分别记录模型最先输入的公式和最终评分。球面题 C-14 还会检查输入的方程。三道曲面题上，离线组平均比在线组少用 49% 的回合。作为对照，两道能用 z = f(x, y) 画出的平面题（C-15、C-16），三组都是 6 次全部通过。</p>
 </section>

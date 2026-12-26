@@ -2495,7 +2495,7 @@ const DATA = {
    "https://www.geographyrealm.com/automatic-digitizing-imagery-qgis/"
   ],
   [
-   "QuPath · Which cells belong to an annotation?",
+   "QuPath · Cell membership in an annotation",
    1,
    "An existing detection becomes a child of the new annotation if the centroid of its region of interest falls inside the annotation.",
    [

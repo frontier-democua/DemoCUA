@@ -11,7 +11,7 @@ const bioScoreLabels={
 const bioStudies={
  multiome:{
   tab:'Multiome',hash:'multiome',round:3,
-  title:'Was the batch correction worth keeping?',contribution:'Batch effects',
+  title:'Validation of batch correction across two data splits',contribution:'Batch effects',
   ref:['AI Fluency · Glossary','https://mdmanurung.github.io/ai-fluency-for-bio/reference/glossary.html'],
   knowledge:'The glossary explains how differences between batches can obscure a biological signal. It suggests accounting for the batch in the model.',
   action:'6.1-sol tested the correction on two validation splits. Across both splits, the correction reduced mean squared error by 11.8% within the RAG run. The model kept it for the final submission.',
@@ -41,7 +41,7 @@ const bioStudies={
  },
  spatial:{
   tab:'Spatial annotation',hash:'spatial-case',round:1,
-  title:'How do you align two sections that overlap only in part?',contribution:'Input requirements',
+  title:'Landmark matching in partially overlapping sections',contribution:'Input requirements',
   ref:['SciPy · Procrustes','https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.procrustes.html'],
   knowledge:'SciPy’s Procrustes function expects two arrays of the same shape. Here, each row needs a matching landmark in the other section.',
   action:'6.1-sol checked the alignment first with shared landmarks and again with predicted ones. It used the aligned template alongside a classifier to assign the final labels.',
@@ -72,7 +72,7 @@ const bioStudies={
  },
  admet:{
   tab:'Drug ADMET',hash:'admet',round:2,model:1,scoreLabel:'Mean signed skill',
-  title:'When should the model fit the feature selector?',contribution:'Validation',
+  title:'Preventing data leakage during feature selection',contribution:'Validation',
   ref:['scikit-learn · Data leakage','https://scikit-learn.org/1.5/common_pitfalls.html'],
   call:11,rank:4,
   knowledge:'Letting validation data influence feature selection can inflate the score. A scikit-learn example shows how to keep the two steps separate.',
@@ -103,7 +103,7 @@ const bioStudies={
  },
  pgx:{
   tab:'Enzyme variants',hash:'pgx',round:1,model:1,scoreLabel:'Gene-level macro Spearman',
-  title:'How did a graph metric make it into the final model?',topic:'Cross-domain transfer',contribution:'Graph analysis',
+  title:'Eigenvector centrality as a predictive feature',topic:'Cross-domain transfer',contribution:'Graph analysis',
   ref:['scikit-learn · Wikipedia principal eigenvector','https://scikit-learn.org/1.5/auto_examples/applications/wikipedia_principal_eigenvector.html'],
   refShort:'scikit-learn example',call:9,rank:5,
   knowledge:'6.1-terra asked how to measure a node’s importance. A scikit-learn example on Wikipedia links suggested eigenvector centrality, a measure that gives more weight to links with important neighbors.',

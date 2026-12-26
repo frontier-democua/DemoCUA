@@ -10,7 +10,7 @@ const bioScoreLabels={
 const bioStudies={
  multiome:{
   tab:'单细胞整合',hash:'multiome',round:3,
-  title:'查到批次校正的建议后，模型如何验证？',contribution:'找到校正思路',
+  title:'批次校正在两次验证中均降低了误差',contribution:'找到校正思路',
   ref:['AI Fluency · Batch effect','https://mdmanurung.github.io/ai-fluency-for-bio/reference/glossary.html'],
   knowledge:'不同批次的测量偏差可能掩盖真实信号。RAG 从资料中找到了一条可以直接验证的建议——在建模时单独考虑批次差异。',
   action:'6.1-sol 沿着这条思路做了两次验证。检索组内部，校正后的平均均方误差比校正前低 11.8%，模型最终采用了校正方案。',
@@ -39,9 +39,9 @@ const bioStudies={
  },
  spatial:{
   tab:'空间标注',hash:'spatial-case',round:1,
-  title:'两张切片只部分重叠，哪些地标可以用来对齐？',contribution:'核对配准条件',
+  title:'部分重叠切片中的地标匹配',contribution:'核对配准条件',
   ref:['SciPy · Procrustes','https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.procrustes.html'],
-  knowledge:'两张切片的覆盖范围不同，怎样选择地标？RAG 从 SciPy 文档中查到，参与配准的两组地标必须数量相同、逐一对应。',
+  knowledge:'两张切片的覆盖范围不同。检索到的 SciPy 文档明确了配准条件，两组地标必须数量相同、逐一对应。',
   action:'6.1-sol 按这个条件选出两张切片共有的地标，验证对齐效果，再用预测地标复验。对齐后的脑区模板参与了最终预测。',
   query:'两张切片只有部分重叠，用 Procrustes 配准时要满足哪些条件？',
   passage:'This function was not designed to handle datasets with different numbers of datapoints (rows).',
@@ -69,7 +69,7 @@ const bioStudies={
  },
  admet:{
   tab:'分子性质预测',hash:'admet',round:2,model:1,scoreLabel:'综合得分',
-  title:'如何在特征筛选时避免数据泄漏？',contribution:'查清验证规则',
+  title:'特征筛选与验证数据隔离',contribution:'查清验证规则',
   ref:['scikit-learn · Data leakage','https://scikit-learn.org/1.5/common_pitfalls.html'],
   rank:4,
   knowledge:'验证数据如果提前参与筛选，评估结果可能过于乐观。RAG 查到的文档明确了关键条件——只用训练数据确定筛选规则。',
@@ -100,7 +100,7 @@ const bioStudies={
  },
  pgx:{
   tab:'酶变异预测',hash:'pgx',round:1,model:1,scoreLabel:'分组平均 Spearman 相关系数',
-  title:'特征向量中心性如何进入最终预测？',topic:'从检索到采纳',contribution:'找到具体指标',
+  title:'特征向量中心性在变异预测中的应用',topic:'跨领域知识迁移',contribution:'找到具体指标',
   ref:['scikit-learn · Wikipedia principal eigenvector','https://scikit-learn.org/1.5/auto_examples/applications/wikipedia_principal_eigenvector.html'],
   refShort:'scikit-learn 图分析示例',rank:5,
   knowledge:'6.1-terra 询问如何衡量节点的重要性，没有指定指标名。RAG 从示例中找到了特征向量中心性，它还会考虑相邻节点的重要性。',

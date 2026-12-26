@@ -30,7 +30,7 @@ p,.lead,.obs-copy p,.brief-list li{line-height:1.65;text-wrap:pretty}
 #library .librow,#library #libraries button{grid-template-columns:minmax(0,1.45fr) 5.9em minmax(0,1fr)}
 #library .librow{letter-spacing:0}
 #library #libraries button span:first-child{overflow-wrap:anywhere}
-#library .gallery #viewQuestion{font-size:1.08rem}
+#library .gallery #cardTitle{font-size:1.08rem}
 #harness .loop>div{min-width:0}
 #harness .loop span{line-height:1.45;white-space:normal}
 #harness .hcase p{line-height:1.6}
