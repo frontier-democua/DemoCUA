@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>DemoCUA · More reliable agents for scientific research</title>
+<meta name="description" content="DemoCUA builds searchable knowledge bases for scientific research. See how agents use them to operate scientific software, analyze biomedical data, and validate results.">
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../style.css?v=study7">
+<link rel="stylesheet" href="../en/style.css?v=research1">
+<link rel="preload" href="../assets/field.webp" as="image">
+<script defer src="../en/data.js?v=demo-en2"></script>
+<script defer src="../en/bio-studies.js?v=demo-en2"></script>
+<script defer src="../en/app.js?v=demo-viewer-1"></script>
+<script defer src="../search-study.js?v=study7"></script>
+<meta property="og:type" content="website">
+<meta property="og:title" content="DemoCUA · More reliable agents for scientific research">
+<meta property="og:description" content="DemoCUA builds searchable knowledge bases for scientific research. See how agents use them to operate scientific software, analyze biomedical data, and validate results.">
+<meta property="og:locale" content="en_US">
+<link rel="canonical" href="./">
+</head>
+<body>
+<svg id="symbols" width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H5a2 2 0 0 0-2 2v10h2"/></symbol>
+<symbol id="done" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="document" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="disclose" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M4 20h16M6 16v-5m6 5V4m6 12V8" stroke-width="2.2"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 5a1.45 1.45 0 0 1 2.2-1.2L20 10.85a1.4 1.4 0 0 1 0 2.3L8.2 20.2A1.45 1.45 0 0 1 6 19Z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+</defs></svg>
+<header>
+<div class="wrap head">
+<a href="#overview" class="brand"><img src="../assets/mark.svg" alt="">DemoCUA</a>
+<nav id="nav" aria-label="Main navigation"><a class="active" href="#overview">Overview</a><a href="#architecture">System</a><a href="#forge">Collection</a><a href="#retrieval">Retrieval</a><a href="#library">Library</a><a href="#harness">Agent</a><a href="#results">Results</a><a href="#traces">Traces</a><a href="#findings">Findings</a></nav>
+<div class="head-tools"><button class="outline note-open"><svg><use href="#book"/></svg>Methods</button><a class="language-switch" href="../zh/index.html" lang="zh-CN" hreflang="zh-CN"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.2" ry="9.3"/><path d="M2.7 12h18.6"/></svg><span>中文</span></a></div>
+<button class="hamburger" aria-expanded="false" aria-controls="nav" aria-label="Open navigation"><svg><use href="#menu"/></svg></button>
+</div>
+<div class="scroll"></div>
+</header>
+<main>
+<section id="overview">
+<div class="hero">
+<div class="art" aria-hidden="true"><img src="../assets/field.webp" alt="" width="2300" height="1525" id="field" fetchpriority="high">
+<svg class="pointer" viewBox="0 0 118 128" fill="none">
+<defs>
+<linearGradient id="side" x1="0.26" x2=".77" y1=".7" y2=".59"><stop stop-color="#2843d9"/><stop offset=".46" stop-color="#86c2ff"/><stop offset=".62" stop-color="#2337df"/><stop offset="1" stop-color="#1624ac"/></linearGradient>
+<linearGradient id="face" x1="0" x2=".74" y1=".3" y2=".7"><stop stop-color="#fff"/><stop offset=".6" stop-color="#e2f3ff"/><stop offset="1" stop-color="#8eb9ff"/></linearGradient>
+</defs>
+<path d="M12 8Q8 10 9 19l15 86q1 7 8 6l20-26 19 35q3 4 7 2l18-11q5-3 4-11L76 67l30-1q7-2 6-12Z" fill="url(#side)"/>
+<path d="M12 10Q11 5 16 7l93 46q5 3-1 5l-37 5 27 38-22 13-23-39-21 27q-3 4-4-2Z" fill="url(#face)" stroke="white" stroke-width="3" stroke-linejoin="round"/>
+<path d="m16 10 55 52 38-6Z" fill="white" opacity=".6"/>
+</svg>
+</div>
+<div class="wrap intro">
+<div class="copy">
+<div class="kicker"><span></span>RETRIEVAL-AUGMENTED COMPUTER USE</div>
+<h1>Demo<span>CUA</span></h1>
+<h2>More reliable agents for scientific research</h2>
+<p>DemoCUA automatically builds searchable domain knowledge bases from manuals, tutorials, and source code. General-purpose agents retrieve relevant knowledge as they work, helping them operate scientific software, analyze data, and validate results.</p>
+<div class="actions"><a class="primary" href="#traces"><svg><use href="#play"/></svg>Compare traces</a><a class="outline" href="#results"><svg><use href="#chart"/></svg>See results</a></div>
+</div>
+</div>
+</div>
+<div class="wrap stats">
+<a href="#library"><strong id="uniqueCards">213,724</strong><span>Searchable knowledge cards</span></a>
+<a href="#retrieval"><strong>90.33<small>%</small></strong><span>Recall@5 · Development set</span></a>
+<a href="#results" data-bench="sb"><strong id="sbDelta">+2.98<small> pp</small></strong><span>ScienceBoard <i>·</i> HY4 pass rate</span></a>
+<a href="#hybio" data-bench="bio" data-model="6.1-terra"><strong id="bioDelta">+10.26<small> pp</small></strong><span>HyBioBench <i>·</i> 6.1-terra pass rate</span></a>
+</div>
+</section>
+<section class="block" id="architecture" aria-labelledby="architecture-title">
+<div class="wrap">
+<div class="kicker"><span></span>SYSTEM ARCHITECTURE</div>
+<h2 id="architecture-title">How do agents use domain knowledge?</h2>
+<p class="lead"><b>Demo Forge</b> turns textbooks, manuals, tutorials, and source code into knowledge cards in the shared <b>Demo Library</b>. <b>Demo Viewer</b> searches the library and ranks the results. Agents use the <b>Agent Harness</b> to consult the original text and figures when choosing a software command or an analysis method.</p>
+
+<figure id="systemMap" class="sys-map" aria-label="DemoCUA architecture and interactive walkthrough">
+<div class="sys-stage" role="img" aria-label="Demo Forge builds the Demo Library. The Agent Harness sends a query to Demo Viewer, which searches the library and returns ranked evidence. The agent checks the screen or program output to decide what to do next and whether to search again.">
+  <div class="sys-panel sys-forge" data-node="forge">
+    <div class="sys-heading"><span>1</span>Demo Forge</div>
+    <div class="sys-function">
+      <svg viewBox="0 0 76 78" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+        <rect x="5" y="18" width="49" height="58" rx="5" fill="#b9ceff"/>
+        <rect x="13" y="10" width="49" height="58" rx="5" fill="#e0ebff"/>
+        <rect x="21" y="2" width="49" height="58" rx="5" fill="white"/>
+        <path d="M30 15h31" stroke-width="3"/>
+        <path d="M30 25h24m-24 10h29m-29 10h18" stroke-width="2"/>
+      </svg>
+      <div><b>Collect sources</b><span>and build cards</span></div>
+    </div>
+  </div>
+  <div class="sys-panel sys-viewer" data-node="viewer">
+    <div class="sys-heading"><span>2</span>Demo Viewer</div>
+    <div class="sys-function">
+      <svg viewBox="0 0 82 78" aria-hidden="true" fill="none" stroke="currentColor">
+        <rect x="2" y="5" width="57" height="62" rx="5" fill="white" stroke-width="1.6"/>
+        <path d="M12 18h36" stroke-width="3"/>
+        <path d="M12 28h29m-29 10h32m-32 10h23" stroke-width="2"/>
+        <path d="m62 57 16 16" stroke="#102445" stroke-width="7"/>
+        <circle cx="51" cy="45" r="18" stroke="#102445" stroke-width="3.6" fill="#dcf4ff"/>
+        <path d="M41 41h20m-20 8h13" stroke-width="2.6"/>
+      </svg>
+      <div><b>Retrieve and</b><span>rank evidence</span></div>
+    </div>
+  </div>
+  <div class="sys-publish sys-links">
+    <span class="sys-wire" data-edge="publish">Publish cards</span>
+  </div>
+  <div class="sys-lookup sys-links">
+    <span class="sys-wire" data-edge="search">Search</span>
+    <span class="sys-wire reverse" data-edge="matches">Matches</span>
+  </div>
+  <div class="sys-library" data-node="library">
+    <svg viewBox="0 0 62 62" aria-hidden="true" fill="#6494fc" stroke="#102445" stroke-width="1.4">
+      <path d="M3 11v40a28 8 0 0 0 56 0V11Z"/>
+      <path d="M3 24a28 8 0 0 0 56 0M3 37a28 8 0 0 0 56 0" fill="none"/>
+      <ellipse cx="31" cy="11" rx="28" ry="8" fill="#cadcff"/>
+    </svg>
+    <div><b>Demo Library</b><span>Versioned knowledge cards, figures and citations</span></div>
+  </div>
+  <div class="sys-exchange sys-links">
+    <span class="sys-wire reverse" data-edge="query">Query</span>
+    <span class="sys-wire" data-edge="evidence">Evidence</span>
+  </div>
+  <div class="sys-panel sys-harness" data-node="harness">
+    <div class="sys-heading"><span>3</span>Agent Harness</div>
+    <div class="sys-loop">
+      <div class="sys-actor" data-node="agent">
+        <svg viewBox="0 0 86 78" aria-hidden="true" fill="currentColor">
+          <rect x="6" y="2" width="74" height="74" rx="16"/>
+          <path d="m25 16 41 21-19 3 11 19-10 5-11-19-10 13Z" fill="white"/>
+        </svg>
+        <b>Agent</b>
+      </div>
+      <div class="sys-execution sys-links">
+        <span class="sys-wire" data-edge="act">Action</span>
+        <span class="sys-wire reverse" data-edge="feedback">Feedback</span>
+      </div>
+      <div class="sys-actor" data-node="desktop">
+        <svg viewBox="0 0 104 78" aria-hidden="true" stroke="currentColor" fill="none">
+          <rect x="3" y="2" width="92" height="60" rx="5" stroke-width="1.8" fill="white"/>
+          <rect x="8" y="7" width="82" height="9" rx="2" stroke="none" fill="#62c4bd"/>
+          <path d="m18 47 15-12 14 9 26-20M49 62v10M28 72h43" stroke-width="3.2"/>
+          <circle cx="85" cy="57" r="17" fill="currentColor" stroke="white" stroke-width="2.4"/>
+          <path d="m77 57 6 5 10-12" stroke="white" stroke-width="3.6"/>
+        </svg>
+        <b>Environment</b>
+      </div>
+    </div>
+    <div class="sys-verify">Check the result and decide whether to act or search again.</div>
+  </div>
+</div>
+<figcaption class="sys-demo">
+  <div class="sys-caption-head">
+    <div><b>KAlgebra</b><a class="prompt-link" href="https://github.com/OS-Copilot/ScienceBoard/blob/d1ed4bcf9298661ea6916914fa9cf02ed81639af/tasks/VM/KAlgebra/B-02.json" target="_blank" rel="noreferrer">“Remove Euler's constant from variables list in KAlgebra.”&nbsp;↗</a></div>
+    <button id="sysPlay" aria-label="Play the example"><svg><use href="#play"/></svg>Play example</button>
+  </div>
+  <div class="sys-story">
+    <div id="sysSteps" role="group" aria-label="Choose a step in the example"></div>
+    <p id="sysDetail" aria-live="polite"></p>
+  </div>
+</figcaption>
+</figure>
+</div></section>
+<section class="block" id="forge">
+<div class="wrap">
+<div class="kicker"><span></span>DEMO FORGE</div>
+<h2>Building a library for a new domain</h2>
+<p class="lead">Give Demo Forge a topic, keyword or application name. It collects the relevant documents, fills gaps in the collection and links each knowledge card back to the passage it came from.</p>
+<div class="pipe" id="pipeline">
+<article>
+<svg viewBox="0 0 144 94"><g fill="#eef5ff" stroke="#759fff" stroke-width="1.4" stroke-linejoin="round"><path d="m29 21 42-13 31 16v49L61 87 29 70Z" fill="#bcd8ff"/><path d="m30 21 31 15 41-12-31-16Z"/><path d="M61 36v51l-32-17V21" fill="#3f65f5"/><path d="M62 42 99 31M62 51l37-11M62 59l37-11" stroke="white" stroke-width="3"/><circle cx="94" cy="51" r="20" fill="#f6fcff" stroke="#3055e9" stroke-width="4"/><path d="m109 66 15 14" stroke="#3359f3" stroke-width="7" stroke-linecap="round"/><path d="m37 36 15 7m-15-1 10 5" stroke="white" stroke-width="2.5"/></g></svg>
+<h3>Find sources</h3><p>Find open textbooks by subject and official manuals by software version.</p></article>
+<article>
+<svg viewBox="0 0 144 94"><g stroke-linejoin="round" stroke="#7fa6ff" stroke-width="1.5"><path d="m24 31 57-19 39 20-1 40-59 16-35-18Z" fill="#9dbdfd"/><path d="m24 31 35 18 60-17-38-20Z" fill="#e1efff"/><path d="M24 31 59 49v39L24 70Z" fill="#3165f4"/><path d="m37 38-1-13 40-13v13" fill="#fff"/><path d="m49 43-1-19 41-13 1 26" fill="#d7ecff"/><path d="M60 49V27l43-13v22" fill="white"/><path d="m67 32 27-8m-27 14 19-6" stroke-width="3"/><path d="m59 49 61-17v39L59 88Z" fill="#6596fe"/><path d="m81 56 17-5" stroke="#fff" stroke-width="5"/></g></svg>
+<h3>Check coverage</h3><p>Use tables of contents to spot missing chapters. Follow citations to find related material.</p></article>
+<article>
+<svg viewBox="0 0 144 94"><g fill="#b7cfff" stroke-linejoin="round" stroke-width="1.4" stroke="#7da5ff"><path d="m21 59 63-21 39 29-65 21Z" fill="#395bf3"/><path d="m21 45 63-21 39 29-65 21Z"/><path d="m21 30 63-21 39 29-65 21Z" fill="#f3f9ff"/><path d="m39 30 15-5 14 10-15 5Z" fill="#598aff"/><path d="m61 24 23-8m-17 13 23-8m-16 13 18-6M59 45l40-13" stroke-width="2.8" /></g></svg>
+<h3>Create cards</h3><p>Merge duplicate passages, keeping instructions with their prerequisites and figures with their captions.</p></article>
+<article>
+<svg viewBox="0 0 144 94"><g stroke="#739eff" stroke-width="1.6"><path d="M37 24v45a35 15 0 0 0 70 0V24" fill="#3c61f6"/><path d="M37 24v30a35 15 0 0 0 70 0V24" fill="#6298ff" stroke="white"/><path d="M37 24v15a35 15 0 0 0 70 0V24" fill="#afd1ff" stroke="white"/><ellipse cx="72" cy="24" rx="35" ry="15" fill="#eef7ff"/><ellipse cx="72" cy="24" rx="18" ry="7" fill="#c8ddff"/><path d="M91 44v1m0 14v1m0 14v1" stroke="white" stroke-width="4" stroke-linecap="round"/></g></svg>
+<h3>Build the index</h3><p>Index the text and common ways to ask about it. Agents can search by keyword or meaning and filter by software version.</p></article>
+</div>
+<div class="build-heading">
+<h3>Less than two hours of collection time per domain</h3>
+<p>On the OSWorld-Science development set, Demo Forge needed 102 minutes to collect 6,057 biomedical documents and 116 minutes to collect 7,233 geoscience documents. These times include three rounds of follow-up searches.</p>
+</div>
+<div class="split build">
+<div>
+<div class="subhead"><h4 id="coverageHeading">Chapter coverage</h4><div class="tabs" id="covTabs" aria-label="Collection metric"></div></div>
+<div class="legend"><span>Biomedicine</span><span>Geoscience</span></div><div id="coverage" aria-live="polite"></div>
+<p class="caption" id="coverageNote"></p>
+</div>
+<div class="speed">
+<h4>Time to build a searchable library</h4>
+<div class="legend"><span>Collection · measured</span><span>Cards, indexing and publishing · estimated</span></div>
+<div class="time"><b>Biomedicine</b><strong>≈ 4.8 hours</strong></div>
+<div class="timebar" style="width:67.53%"><span style="flex:102">102 min</span><span style="flex:185">185 min</span></div>
+<div class="time"><b>Geoscience</b><strong>≈ 7.1 hours</strong></div>
+<div class="timebar"><span style="flex:116">116 min</span><span style="flex:309">309 min</span></div>
+<p class="caption">These estimates cover keyword search. Generating alternative queries and building a vector index take additional time.</p>
+</div></div>
+
+<aside class="expansion" aria-label="Coverage gained through follow-up collection">
+<div><b>The first search found 20 of 63 entries in the QuPath manual.</b> Checking the table of contents helped Demo Forge find the rest in two more rounds. Across all three follow-up rounds, chapter coverage rose by 34.5 percentage points in biomedicine and 43.3 in geoscience.</div>
+<div class="manual"><span>QuPath 0.7.0 manual · all 63 entries</span><div><strong>20</strong> initial <i>→</i> <strong>62</strong> pass 1 <i>→</i> <strong>63</strong> pass 2</div></div>
+</aside>
+</div></section>
+<section class="block" id="retrieval">
+<div class="wrap">
+<div class="kicker"><span></span>DEMO VIEWER</div>
+<h2>What happens when the agent rephrases a question?</h2>
+<p class="lead">Demo Viewer supports both keyword and semantic search. For our tests on the OSWorld-Science development set, we phrased each of 200 questions three ways. Keyword search put a direct answer in the top five for 418 of 600 queries. Adding semantic search and reranking with several models raised that count to <b>542</b>. Recall@5 rose from <b>69.67% to 90.33%</b>.</p>
+<div class="retrieval-protocol"><span>100 questions per domain</span><span>3 phrasings per question</span><span>41,189 cards in the development set</span></div>
+<div class="subhead retrieval-controls">
+<div class="tabs" id="domains" role="group" aria-label="Retrieval domain"></div>
+<div class="tabs" id="pairTabs" role="group" aria-label="Retrieval method"></div>
+</div>
+<div id="retrievalSummary" aria-live="polite"></div>
+<details id="metricDetails">
+<summary>Compare all four retrieval methods</summary>
+<div id="metrics"></div>
+<p id="metricNote" class="caption"></p>
+</details>
+<div class="paired">
+<h3>One question, three phrasings</h3>
+<p class="caption">A question counts as a hit here only if all three phrasings return a direct answer in the top five.</p>
+<div class="split stability"><div><div id="pairStats" aria-live="polite"></div><div id="pairLegend"></div></div>
+<div><div id="grids"></div><p id="pairHint" class="caption"></p></div></div>
+</div>
+<aside class="insights" aria-labelledby="retrieval-analysis">
+<h3 id="retrieval-analysis">Which queries benefited from reranking?</h3>
+<ul class="brief-list" id="retrievalNotes" aria-live="polite"></ul>
+</aside>
+<div class="explorer split">
+<div class="question">
+<h3>Explore the original queries</h3>
+<select id="example" aria-label="Choose an example"></select>
+<div id="variants"></div>
+</div>
+<div><div class="rankhead"><b>Rank of the first direct answer</b><span class="caption">Top 5</span></div>
+<div id="ranking"></div><p id="answer"></p></div>
+</div>
+<p class="caption" id="exampleCaption"></p>
+</div></section>
+<section class="block tint" id="library" aria-labelledby="libraryTitle">
+<div class="wrap">
+<div class="kicker"><span></span>DEMO LIBRARY</div>
+<h2 id="libraryTitle">From a knowledge card to its source</h2>
+<p class="lead">The Demo Library holds <b id="libraryUnique">213,724</b> distinct cards across six scientific applications and six biomedical fields. Choose a card to see the passage, code or figure behind it.</p>
+<div id="libraryTabs" role="group" aria-label="Choose a library"></div>
+<div class="library split">
+<div class="shelf">
+  <div class="shelf-header" id="collectionStats"></div>
+  <div class="librow cap"><span id="libraryKind">Application</span><span>Documents</span><span>Cards</span></div>
+  <div id="libraries" role="group" aria-label="Choose a collection and example"></div>
+  <p class="caption" id="scope"></p>
+</div>
+<article class="gallery" id="caseReader" aria-labelledby="viewQuestion">
+  <div class="subhead">
+    <h3 id="viewName"></h3>
+    <div id="viewTabs" class="tabs" role="group" aria-label="Compare the card with the original source"></div>
+  </div>
+  <h4 id="viewQuestion"></h4>
+  <div id="reading" role="region" aria-live="polite" aria-atomic="true"></div>
+  <button type="button" id="cardCitation" aria-controls="reading"><svg aria-hidden="true"><use href="#document"/></svg><span></span><b>Check source →</b></button>
+  <div class="viewer-disclosure">
+    <details id="viewerDetails">
+      <summary><svg aria-hidden="true"><use href="#search"/></svg>View the search in Demo Viewer<svg aria-hidden="true"><use href="#disclose"/></svg></summary>
+      <div class="viewer-content">
+        <p id="viewerNote"></p>
+        <div id="viewerTabs" class="tabs" role="group" aria-label="Demo Viewer search steps"></div>
+        <div id="viewImage"></div>
+        <p id="viewerCaption" aria-live="polite"></p>
+      </div>
+    </details>
+    <a id="relatedTrace" href="#celestia">Related trace ↗</a>
+  </div>
+</article>
+</div>
+<p class="caption library-note">These examples illustrate how we organize the library. The <a href="#traces">execution traces</a> show what agents actually retrieved during evaluation.</p>
+</div></section>
+<section class="block dark" id="harness">
+<div class="wrap">
+<div class="kicker"><span></span>AGENT HARNESS</div>
+<h2>How agents check their work</h2>
+<p class="lead">The Agent Harness connects agents to Demo Viewer for retrieval-augmented generation (RAG). An agent can follow a manual to change a setting and check the result on screen. When analyzing data, it can adapt a worked example, run the code, and inspect the output.</p>
+<div class="loop">
+<div><b>Observe</b><span>Review the inputs</span></div><i></i>
+<div><b>Ask</b><span>Pinpoint the question</span></div><i></i>
+<div><b>Read</b><span>Consult the source</span></div><i></i>
+<div><b>Act</b><span>Verify the result</span></div>
+</div>
+<div class="hcase split">
+<div><div class="eyetag">QGIS · Road centerlines</div>
+<h3>When is a road crossing a junction?</h3>
+<p class="road-task"><b>Task excerpt</b> “Where streets meet, their centerlines must meet too, so that the finished layer forms a single connected network that could be routed across.”</p><p>Two roads can cross on a map without connecting in the underlying data. On its second search, 6.1-terra found a diagram of four road segments meeting at a single node. It used identical coordinates for the four endpoints that met at the junction.</p>
+<blockquote lang="en">“can snap adjoining centerlines into a connected network”<a href="https://dbishal13.github.io/Road-Centerline/" target="_blank" rel="noreferrer">Road Centerline · Search 2, result 1 ↗</a></blockquote>
+<details class="road-query"><summary>Read the agent’s search query</summary><p>aerial imagery map digitization identify public road centerline versus private driveways and sidewalks residential streets intersection centerline connectivity</p></details>
+<div class="outcome"><strong>0.9775</strong><span>Connected network<br>APLS score · 0.88 required</span></div>
+</div>
+<div><div id="roadImg"></div><div class="subhead"><div class="tabs" aria-label="View the output or the retrieved diagram" id="roadTabs"></div><span class="caption">OSWorld-Science · 6.1-terra</span></div></div>
+</div>
+</div></section>
+<section id="results" aria-labelledby="resultsHeading">
+<div class="benchbar">
+  <div class="wrap benchlinks" role="navigation" aria-label="Benchmark navigation">
+    <h2 id="resultsHeading">Results</h2>
+    <a href="#scienceboard" aria-current="location">ScienceBoard<span class="nav-wide">-Verified</span></a>
+    <a href="#hybio">HyBioBench</a>
+    <a href="#search-vs-recall">Live vs. offline</a>
+    <a href="#turns">Turns</a>
+  </div>
+</div>
+<section class="block" id="scienceboard" aria-label="ScienceBoard-Verified"><div class="wrap">
+<div class="kicker"><span></span>6 scientific applications · 168 tasks</div>
+<h2 id="sbHeadline">All three models improved with RAG <span>in every run</span></h2>
+<p class="lead" id="sbLead">The gain ranged from 2 to 6 tasks per model per run. With 1,512 attempts in each condition, the pass rate rose from <b>83.99% to 85.98%</b>. That works out to 30 additional passes.</p>
+<div class="board-scope" id="texstudio">
+  <h3 id="benchTitle">Pass rate by model</h3>
+  <label>Filter<select id="sbScope" aria-controls="models benchTitle benchNote breakChart"><option value="All">All applications</option></select></label>
+</div>
+<p class="bench-note" id="benchNote" aria-live="polite">We ran each of the 168 tasks three times per model, with and without RAG. Select a model to compare runs or applications.</p>
+<div class="bench split">
+<div><div class="legend compare"><span>Without RAG</span><span>With RAG</span></div>
+<div class="model-cards" id="models" role="group" aria-label="Select a model for ScienceBoard-Verified"></div></div>
+<div class="breakdown">
+<div class="subhead"><h3 id="breakTitle"></h3><div class="tabs" id="breakTabs" aria-label="Pass rate breakdown"></div></div>
+<div class="bench-chart" id="breakChart"></div><p class="caption" id="breakNote"></p>
+</div></div>
+<aside class="insights" aria-labelledby="sb-analysis">
+<h3 id="sb-analysis">What did the documentation tell the agents?</h3>
+<ul class="brief-list" id="finding">
+<li><b>The right command can be hard to guess.</b> ChimeraX rejected <code>lighting ambient</code>, the command 6.1-sol tried first. The toolbar guide showed that <a href="#traces" data-story="2">ambient lighting</a> corresponds to <code>lighting soft</code>. The three models succeeded once in nine attempts without RAG and all nine times with it.</li>
+<li><b>Selecting a galaxy is only the first step.</b> In Celestia, 6.1-sol set the correct simulation speed, but the view was still centered on Earth. A tutorial gave it the keystrokes to <a href="#celestia" data-story="0">travel to Andromeda</a>. Without RAG, the models succeeded on 4 of 9 attempts. With RAG, they succeeded on all 9.</li>
+<li><b>The manual and the source code each held part of the answer.</b> The KAlgebra manual explained how to open the variable editor. The code revealed the <a href="#traces" data-story="1">delete button</a> inside it. HY4 went from zero passes to three. 6.1-sol already passed every run. With RAG, it finished in 4 turns each time, down from 11–13.</li>
+<li><b>The example didn’t have to match the task.</b> A KAlgebra example showed how to draw a sphere. HY4 used the same syntax to <a href="#traces" data-story="3">plot a cylinder</a> with a single equation.</li>
+</ul>
+</aside>
+<details id="more"><summary>Results by run and application</summary><div id="raw"></div></details>
+</div></section>
+<section class="block" id="hybio" aria-label="HyBioBench"><div class="wrap">
+<div class="kicker"><span></span>13 core biomedical tasks · 3 runs each</div>
+<h2 id="bioHeadline"><span>7 more passes</span> across three models</h2>
+<p class="lead" id="bioLead">Of 117 attempts in each condition, 88 succeeded without RAG and 95 with it. The pass rate rose from <b>75.21% to 81.20%</b>. 6.1-sol gained 3 passes and 6.1-terra gained 4. For 6.2-sol, the pass rate held steady at 84.62%.</p>
+<div class="board-scope">
+  <h3 id="bioBenchTitle">Pass rate by model</h3>
+  <label>Filter<select id="bioScope" aria-controls="bioModels bioBenchTitle bioBenchNote bioBody"><option value="All">All tasks</option></select></label>
+</div>
+<p class="bench-note" id="bioBenchNote" aria-live="polite">We ran each of the 13 tasks three times per model, with and without RAG. Select a model to compare runs or tasks.</p>
+<div id="bioFocus">
+<div class="bench split">
+<div><div class="legend compare"><span>Without RAG</span><span>With RAG</span></div>
+<div class="model-cards" id="bioModels" role="group" aria-label="Select a model for HyBioBench"></div></div>
+<div class="breakdown">
+<div class="subhead"><h3 id="byTaskTitle" aria-live="polite"></h3><div id="bioView" class="tabs" aria-label="Pass rate breakdown"></div></div>
+<div class="bench-chart" id="bioBody"></div><p class="caption" id="bioChartNote"></p>
+</div></div>
+<aside class="insights" aria-labelledby="bio-analysis">
+<h3 id="bio-analysis" aria-live="polite">6.1-sol · Checking assumptions against the data</h3>
+<p class="obs-hb-label">Number of tasks passed out of 13 · Without RAG → With RAG</p>
+<div id="solFindings"><div class="obs-hb" aria-label="Number of tasks out of 13 meeting each threshold, without and with RAG"><div><span>At least 1 run</span><b>11 <i>→</i> <em>11</em></b></div><div><span>At least 2 runs</span><b>9 <i>→</i> <em>11</em></b></div><div><span>All 3 runs</span><b>8 <i>→</i> <em>9</em></b></div></div>
+<ul class="brief-list">
+<li><b>Did the correction help?</b> On the <a href="#multiome" id="toMultiome">single-cell integration task</a>, 6.1-sol used the retrieved guidance to assess a batch correction. It kept the correction after seeing lower error on both validation splits. Across the three runs, the model passed once without RAG and three times with it.</li>
+<li><b>Which landmarks should line up?</b> For <a href="#spatial-case" id="toSpatial">spatial annotation</a>, 6.1-sol consulted the SciPy documentation to check how to pair landmarks across images. With RAG, structure F1 was higher in all three runs. The model passed twice, up from zero.</li>
+</ul></div>
+<div id="terraFindings" hidden><div class="obs-hb" aria-label="Number of tasks out of 13 meeting each threshold, without and with RAG"><div><span>At least 1 run</span><b>12 <i>→</i> <em>13</em></b></div><div><span>At least 2 runs</span><b>9 <i>→</i> <em>11</em></b></div><div><span>All 3 runs</span><b>6 <i>→</i> <em>7</em></b></div></div>
+<ul class="brief-list">
+<li><b>A useful feature came from another field.</b> On the <a href="#pgx" id="toPgx">enzyme variant task</a>, 6.1-terra asked how to identify important nodes in a network. A scikit-learn example about Wikipedia links suggested eigenvector centrality. The agent used that feature in its final submission without ever naming it in the query.</li>
+<li><b>A warning changed the validation code.</b> On the <a href="#admet" id="toAdmet">ADMET task</a>, 6.1-terra retrieved guidance on data leakage. On the next turn, it revised the code so that only training data influenced feature selection. The model passed once without RAG and all three times with it.</li>
+</ul></div>
+<div id="sol62Findings" hidden><div class="obs-hb" aria-label="Number of tasks out of 13 meeting each threshold, without and with RAG"><div><span>At least 1 run</span><b>13 <i>→</i> <em>13</em></b></div><div><span>At least 2 runs</span><b>12 <i>→</i> <em>11</em></b></div><div><span>All 3 runs</span><b>8 <i>→</i> <em>9</em></b></div></div>
+<ul class="brief-list">
+<li><b>The pass count changed on 7 of 13 tasks.</b> 6.2-sol finished with 33 passes in 39 attempts either way. With RAG, it gained one pass on each of four tasks. Four fewer passes across three other tasks offset those gains. <button type="button" id="seeSol62Tasks" aria-controls="bioBody">Compare tasks</button></li>
+<li><b>The model repeated more of its successes.</b> Four tasks were one pass short of a perfect record without RAG. With RAG, 6.2-sol completed three of those four tasks on every run.</li>
+</ul></div>
+</aside>
+<details id="bioMore"><summary>Results by run</summary><div id="bioRaw"></div></details>
+</div>
+</div></section>
+<section class="block" id="search-vs-recall" aria-labelledby="sourceTitle">
+<div class="wrap">
+  <div class="study-heading">
+    <div class="kicker"><span></span>ScienceBoard-Verified · 6.1-terra</div>
+  </div>
+  <h2 id="sourceTitle">Why did offline retrieval outperform live search?</h2>
+  <p class="lead">We ran <span class="study-name">6.1-terra</span> three times on the same 168 tasks under each condition. It passed 85.52% of attempts without retrieval and 84.72% with live search of public documentation. With DemoCUA’s offline library, it <b>passed 87.10% of attempts and led in all three runs</b>.</p>
+  <div class="study-board">
+    <div class="study-toolbar">
+      <div class="tabs" id="sourceRuns" role="group" aria-label="Select a comparison run">
+        <button type="button" aria-pressed="true">All runs</button>
+        <button type="button" aria-pressed="false">Run 1</button>
+        <button type="button" aria-pressed="false">Run 2</button>
+        <button type="button" aria-pressed="false">Run 3</button>
+      </div>
+      <span id="sourceN"></span>
+    </div>
+    <div class="study-pair">
+      <figure class="study-rates">
+        <figcaption><h3>Pass rate</h3><span>Change vs. no retrieval in percentage points</span></figcaption>
+        <div id="sourceRates"></div>
+      </figure>
+      <figure class="study-turns">
+        <figcaption><h3>Mean turns</h3>
+          <div class="study-legend"><span>Other turns</span><span>Retrieval</span></div>
+        </figcaption>
+        <div id="sourceTurns"></div>
+      </figure>
+    </div>
+    <p id="sourceContrast" aria-live="polite" aria-atomic="true"></p>
+  </div>
+  <div class="study-read" id="search-analysis">
+    <h3>Fewer repeat links, more working examples</h3>
+    <p>We asked the agent to plot a sphere, a one-sheet hyperboloid, and an oblique cylinder in KAlgebra three times each. We compared the first five results the agent saw in each attempt.</p>
+    <p>In <b>3 of 9 attempts, live search returned the same handbook home page in five languages</b>. Offline retrieval returned one home page per attempt. The other four results came from chapters, source code, or worked examples.</p>
+    <p>DemoCUA merges duplicate passages and collects tested examples that the handbook leaves out. Demo Viewer ranks passages by how closely they match the wording and meaning of the query.</p>
+    <p>For the sphere, the handbook’s approach requires a separate plot for each half. The offline example showed that KAlgebra 22.12.3 could <b>draw the whole sphere with a single implicit equation</b>, <code>x² + y² + z² = 4</code>.</p>
+    <div class="study-mechanism">
+      <figure class="study-sources">
+        <figcaption>Sources in the first five results</figcaption>
+        <div class="mix-key"><span>Handbook home</span><span>Chapters</span><span>Code and examples</span></div>
+        <div class="mix-row">
+          <b>Live search</b>
+          <div class="mix-track" role="img" aria-label="Live search, 45 results. 34 handbook home pages, 11 chapters, no code or examples.">
+            <span style="flex:34">34</span><span style="flex:11">11</span>
+          </div>
+        </div>
+        <div class="mix-row">
+          <b>Offline retrieval</b>
+          <div class="mix-track" role="img" aria-label="Offline retrieval, 45 results. 9 handbook home pages, 12 chapters, 24 results from code or examples.">
+            <span style="flex:9">9</span><span style="flex:12">12</span><span style="flex:24">24</span>
+          </div>
+        </div>
+        <p>Each method returned 45 results across 9 attempts. Handbook home pages accounted for <b>34</b> of the live results. Code and worked examples accounted for <b>24</b> of the offline results.</p>
+      </figure>
+      <figure class="study-first">
+        <figcaption>First formula and final score</figcaption>
+        <table aria-label="First expression, passes and mean turns on three KAlgebra surface tasks">
+          <thead><tr><th scope="col">Method</th><th scope="col">Implicit equation first</th><th scope="col">Passes</th><th scope="col">Mean turns</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">No retrieval</th><td><span class="study-first-bar"><i style="--fraction:55.5556%" aria-hidden="true"></i>5/9</span></td><td>6/9</td><td>9.11</td></tr>
+            <tr><th scope="row">Live search</th><td><span class="study-first-bar"><i style="--fraction:11.1111%" aria-hidden="true"></i>1/9</span></td><td>1/9</td><td>17.44</td></tr>
+            <tr><th scope="row">Offline retrieval</th><td><span class="study-first-bar"><i style="--fraction:100%" aria-hidden="true"></i>9/9</span></td><td>9/9</td><td>8.89</td></tr>
+          </tbody>
+        </table>
+        <p>With live search, the agent started with an implicit equation just once. That was its only pass. With offline retrieval, it <b>started with an implicit equation and passed in all 9 attempts</b>.</p>
+      </figure>
+    </div>
+    <p class="study-pivot"><b>Did the agent use the example?</b> On all three attempts at the sphere, Demo Viewer ranked the same example in the top three. Each time, the agent entered the equation on the next turn and changed just one number.</p>
+  </div>
+  <details id="sphereStudy" class="study-case" open>
+    <summary>
+      <span class="study-task">KAlgebra · Plotting a sphere</span>
+      <span class="study-outcomes">Passes　Live search <b>0/3</b>　Offline retrieval <b>3/3</b></span>
+      <span class="study-open">Compare traces<svg aria-hidden="true"><use href="#disclose"/></svg></span>
+    </summary>
+    <div class="study-taskbar">
+      <p lang="en">Plot a sphere with diameter 2√2 and origin (0, 0, 0) in KAlgebra.</p>
+      <div class="study-frame-tools">
+        <span>Run 2</span>
+        <div class="tabs" id="sphereFrames" role="group" aria-label="Compare two points in the run">
+          <button type="button" aria-pressed="true">Turn 5</button>
+          <button type="button" aria-pressed="false">Final state</button>
+        </div>
+      </div>
+    </div>
+    <p class="study-hit-label">Run 2 · Summaries of the first five results in the order the agent saw them</p>
+    <div class="study-comparison">
+      <div class="study-route">
+        <h4>Live search<small>Four links to the same home page</small></h4>
+        <p>Only the <a href="https://docs.kde.org/stable_kf6/en/kalgebra/kalgebra/three-D-graphs.html" target="_blank" rel="noreferrer">fourth result</a> explained how to plot a surface. Following the handbook, the agent wrote a square root expression that describes only the upper half of the sphere.</p>
+        <ol class="study-hits" aria-label="First live search, run 2, top five">
+          <li class="home-hit">Handbook home · English</li>
+          <li class="home-hit">Handbook home · German</li>
+          <li class="home-hit">Handbook home · Catalan</li>
+          <li>3D graphs · Explicit functions</li>
+          <li class="home-hit">Handbook home · Dutch</li>
+        </ol>
+        <div class="study-code"><small>Turn 4 · First input</small><code>(x,y)-&gt;sqrt(2-x^2-y^2)</code></div>
+        <figure class="study-frame" id="sphereWeb"><div></div><figcaption aria-live="polite"></figcaption></figure>
+        <p>KAlgebra rejected the formula. The agent drew the sphere with a parametric equation on turn 16. The evaluator also checked the equation itself, and the parametric form failed that check.</p>
+      </div>
+      <div class="study-route">
+        <h4>Offline retrieval<small>A working example ranked second</small></h4>
+        <p>The example used a radius of 2. The task called for a radius of √2. Since the right side of the equation is the radius squared, the agent only had to <b>change 4 to 2</b>.</p>
+        <ol class="study-hits" aria-label="First offline lookup, run 2, top five">
+          <li>3D graphs · Explicit functions</li>
+          <li class="action-hit">Tested example for a whole sphere</li>
+          <li class="home-hit">Handbook home</li>
+          <li>Implicit spheres, helices and parametric surfaces</li>
+          <li>KAlgebra source code</li>
+        </ol>
+        <div class="study-code"><small>Turn 1 · Retrieved example → Turn 2 · Input</small><code>x*x+y*y+z*z=<b>4</b> <span>→</span> x*x+y*y+z*z=<b>2</b></code></div>
+        <figure class="study-frame" id="sphereLocal"><div></div><figcaption></figcaption></figure>
+        <p>The agent drew the whole sphere with a single equation. It passed on turn 5 in all three runs.</p>
+      </div>
+    </div>
+  </details>
+
+</div>
+</section>
+<section class="block" id="turns" aria-labelledby="turnTitle"><div class="wrap">
+<div id="sbTurns" class="turn-anchor" aria-hidden="true"></div>
+<h2 id="turnTitle">Mean turns per attempt</h2>
+<div class="turn-overview">
+ <div><h3>ScienceBoard-Verified</h3><div id="sbTurnsSummary"></div></div>
+ <div><h3>HyBioBench</h3><div id="bioTurnsSummary"></div></div>
+</div>
+<p class="caption">We include failed attempts in the averages. Each benchmark counts turns differently, so we compare results within each benchmark. We calculate percentage changes before rounding.</p>
+<details id="sbTurnsDetails"><summary>ScienceBoard-Verified · Turns by application</summary>
+<div class="subhead"><h3>Mean turns by application</h3><div class="tabs" id="sampleTabs" aria-label="ScienceBoard sample"></div></div>
+<div class="toolrow"><div class="legend compare"><span>Without RAG</span><span>With RAG</span></div><div class="tabs" id="turnModelTabs" aria-label="Choose a model"></div></div>
+<div id="turnBars"></div>
+<p id="turnStory" aria-live="polite"></p>
+<p class="caption" id="sbSample"></p>
+<details class="turn-matrix"><summary>Mean turns for each model and application</summary><div id="sbTurnsByApp"></div></details>
+<div class="turn-ledger split"><div>
+<h3>Total turns across all models</h3>
+<div class="budgetRow"><span>Without RAG</span><b id="baseTotal"></b></div><div class="budgetBase"><span></span></div>
+<div class="budgetRow"><span>With RAG</span><b id="ragTotal"></b></div>
+<div class="budgetRag"><span></span><span></span></div>
+<div class="legend budgetLegend"><span>Other turns</span><span>Search turns</span></div>
+</div><div><h3 id="turnEfficiency"></h3>
+<p id="turnLedgerNote"></p>
+<p id="turnBalance"></p></div></div>
+</details>
+<details id="bioTurnsDetails"><summary>HyBioBench · Turns by run and task</summary>
+<div class="subhead"><h3>Mean turns by run</h3><div class="tabs" id="bioTurnModels" aria-label="Select a model to compare turns"></div></div>
+<div id="bioTurnRounds"></div>
+<p id="bioEfficiency" class="caption"></p>
+<div class="toolrow"><h3>Mean turns by task</h3><div class="legend compare"><span>Without RAG</span><span>With RAG</span></div></div>
+<div id="bioTurnTasks"></div>
+</details>
+</div></section>
+</section>
+
+<section class="block" id="traces">
+<span class="story-target" id="celestia"></span><span class="story-target" id="multiome"></span><span class="story-target" id="spatial-case"></span>
+<span class="story-target" id="admet"></span><span class="story-target" id="pgx"></span>
+<div class="wrap">
+<div class="kicker"><span></span>TRAJECTORY COMPARISON</div>
+<h2>How did the agents use what they found?</h2>
+
+<div id="traceTabs" class="wide-tabs" role="group" aria-label="Choose a task to compare"></div>
+<div id="contrast"></div>
+<details id="replayDetails"><summary><svg><use href="#play"/></svg>Replay the run<span id="playCase"></span></summary>
+<div class="replay">
+<div class="theater"><div id="frame"></div>
+<div class="player"><button id="playBtn" aria-label="Play"></button><div id="scrub"></div><span id="position"></span></div></div>
+<div class="script"><div class="eyetag" id="traceMeta"></div><h3 id="traceTitle"></h3>
+<div id="steps"></div><div id="verdict"></div></div>
+</div>
+<div class="under"><span id="frameNote"></span><span id="traceSrc"></span></div>
+</details></div></section>
+<section class="block closing" id="findings"><div class="wrap">
+<div class="kicker"><span></span>TAKEAWAYS</div>
+<h2>Where does retrieval help most?</h2>
+<p class="obs-lead">We asked how many tasks each model could solve three times out of three. With RAG, that number rose in <b>all six model–benchmark comparisons</b>. Even 6.2-sol solved more HyBioBench tasks consistently, despite no change in its overall pass rate.</p>
+<ol class="conclusions" role="list"><li><article id="observation-1" aria-labelledby="finding-1">
+<span class="obs-tag" aria-hidden="true">01</span>
+<div class="obs-copy"><h3 id="finding-1">The biggest gain was in repeatability</h3>
+<p>On ScienceBoard, <b>17 more model–task pairs passed all three runs</b> with RAG. The number that passed at least once grew by just two. Among the 33 pairs that reached three passes for the first time, 27 had already passed once or twice without RAG.</p><button class="note-open" data-note="repeatability" aria-haspopup="dialog">See all six comparisons</button></div>
+<figure class="obs-plot"><figcaption>ScienceBoard · Net change in model–task pairs</figcaption><div class="obs-row"><span>At least 1 pass</span><i style="--origin:0%;--start:0.00000%;--length:11.11111%"></i><strong>+2</strong></div><div class="obs-row"><span>At least 2</span><i style="--origin:0%;--start:0.00000%;--length:61.11111%"></i><strong>+11</strong></div><div class="obs-row"><span>All 3 runs</span><i style="--origin:0%;--start:0.00000%;--length:94.44444%"></i><strong>+17</strong></div></figure></article></li>
+<li><article id="observation-2" aria-labelledby="finding-2">
+<span class="obs-tag" aria-hidden="true">02</span>
+<div class="obs-copy"><h3 id="finding-2">One model’s gains can reveal a shared knowledge gap</h3>
+<p>HY4 failed at least once on 50 tasks. We split those tasks into two groups based on whether RAG helped HY4. On the 23 where it did, the combined pass rate for 6.1-sol and 6.1-terra rose by <b>12.32 percentage points</b>. Both models found the other 27 harder, yet retrieval yielded no net gain there.</p><button class="note-open" data-note="obsProbe" aria-haspopup="dialog">See how we grouped tasks</button></div>
+<figure class="obs-plot obs-delta"><figcaption>Pass rates for 6.1-sol and 6.1-terra combined</figcaption><div class="obs-legend"><span>HY4 results</span><span>Without RAG</span><span>Change (pp)</span></div><div class="obs-row"><span>Improved · 23</span><span class="obs-base">76.1%</span><i style="--origin:20%;--start:20.00000%;--length:76.99375%"></i><strong>+12.32</strong></div><div class="obs-row negative"><span>No gain · 27</span><span class="obs-base">48.1%</span><i style="--origin:20%;--start:4.56875%;--length:15.43125%"></i><strong>−2.47</strong></div><div class="obs-row"><span>At 3/3 · 118</span><span class="obs-base">97.0%</span><i style="--origin:20%;--start:20.00000%;--length:1.76250%"></i><strong>+0.28</strong></div></figure></article></li>
+<li><article id="observation-3" aria-labelledby="finding-3">
+<span class="obs-tag" aria-hidden="true">03</span>
+<div class="obs-copy"><h3 id="finding-3">Agents had more ways to ask the same question</h3>
+<p>For 71 questions, keyword search found a direct answer in the top five for some phrasings but missed it for others. DemoCUA found a direct answer <b>all three ways on 60 of those 71 questions</b>. The information was already in the library. Finding it depended less on guessing the right words.</p><a href="#retrieval">Compare retrieval methods</a></div>
+<figure class="obs-plot obs-query"><figcaption>Direct answer in the top five for all three phrasings</figcaption><div class="obs-row"><span>Keyword search</span><i style="--origin:0%;--start:0.00000%;--length:51.00000%"></i><strong>51%</strong></div><div class="obs-row"><span>DemoCUA</span><i style="--origin:0%;--start:0.00000%;--length:84.00000%"></i><strong>84%</strong></div><div class="obs-source">OSWorld-Science dev set · 200 questions × 3 phrasings</div></figure></article></li>
+<li><article id="observation-4" aria-labelledby="finding-4">
+<span class="obs-tag" aria-hidden="true">04</span>
+<div class="obs-copy"><h3 id="finding-4">Curating and ranking examples can reduce trial and error</h3>
+<p>Each search returns at most five results. DemoCUA removes duplicate passages and adds tested examples when it builds the library. It then ranks passages by relevance to the task. On ScienceBoard, <span>6.1-terra</span> recorded <b>12 more passes</b> with the offline library than with live search. Of the 797 turns saved, <b>nearly three quarters</b> came from actions other than search.</p>
+<a href="#search-vs-recall">Compare the two approaches</a></div>
+<figure class="obs-plot study-mini"><figcaption>Change in passes per run vs. no retrieval</figcaption>
+<div class="study-mini-key"><span>Live search</span><span>Offline retrieval</span></div>
+<div id="sourceMiniPlot"></div>
+</figure></article></li>
+<li><article id="observation-5" aria-labelledby="finding-5">
+<span class="obs-tag" aria-hidden="true">05</span>
+<div class="obs-copy"><h3 id="finding-5">What an agent needs to look up changes with the model</h3>
+<p>RAG helped 6.1-sol on 10 tasks. On <b>5 of those 10</b>, 6.2-sol matched the earlier model’s performance without consulting the library. Some gaps appear to have narrowed, while new ones emerged elsewhere. Of the six tasks where retrieval helped 6.2-sol, <b>only two</b> overlapped with the original ten.</p><div class="gap-links"><button class="note-open" data-note="obsVersion" aria-haspopup="dialog">Compare the 14 tasks</button><a class="to-private" href="#discussion">Which gaps might persist?</a></div></div>
+<figure class="obs-plot obs-shift" aria-label="Retrieval helped on 10 tasks for 6.1-sol and 6 for 6.2-sol. Two tasks overlap.">
+<figcaption>ScienceBoard · Tasks where retrieval helped</figcaption>
+<div class="gap-grid" aria-hidden="true">
+<div class="gap-row"><span>6.1-sol</span><span class="gap-tiles"><i class="gain" title="Celestia · A-06"></i><i class="gain" title="Celestia · B-07"></i><i class="gain" title="Celestia · B-09"></i><i class="gain" title="Celestia · B-11"></i><i class="gain" title="Celestia · C-10"></i><i class="gain" title="ChimeraX · A-09"></i><i class="gain" title="KAlgebra · C-12"></i><i class="gain" title="TeXstudio · B-04"></i><i class="shared" title="ChimeraX · C-05"></i><i class="shared" title="ChimeraX · D-01"></i><i class="other" title="Celestia · B-05"></i><i class="other" title="GrassGIS · C-02"></i><i class="other" title="KAlgebra · C-14"></i><i class="other" title="KAlgebra · C-17"></i></span><b>10</b></div>
+<div class="gap-row"><span>6.2-sol</span><span class="gap-tiles"><i class="other" title="Celestia · A-06"></i><i class="other" title="Celestia · B-07"></i><i class="other" title="Celestia · B-09"></i><i class="other" title="Celestia · B-11"></i><i class="other" title="Celestia · C-10"></i><i class="other" title="ChimeraX · A-09"></i><i class="other" title="KAlgebra · C-12"></i><i class="other" title="TeXstudio · B-04"></i><i class="shared" title="ChimeraX · C-05"></i><i class="shared" title="ChimeraX · D-01"></i><i class="gain" title="Celestia · B-05"></i><i class="gain" title="GrassGIS · C-02"></i><i class="gain" title="KAlgebra · C-14"></i><i class="gain" title="KAlgebra · C-17"></i></span><b>6</b></div>
+</div>
+<div class="gap-legend"><span>One version</span><span>Both versions · 2</span></div>
+<div class="obs-source">Of 162 comparable tasks, 14 improved for at least one version. Each column represents one of those tasks.</div>
+</figure></article></li>
+<li id="discussion"><article id="observation-6" aria-labelledby="finding-6">
+<span class="obs-tag" aria-hidden="true">06</span>
+<div class="obs-copy"><h3 id="finding-6">Why companies may still need RAG as models improve</h3>
+<p>KAlgebra’s source code revealed a detail missing from the manual. Inside a company, the missing detail might exist only in a policy revised yesterday. <b>The right action can change even when the interface stays the same.</b> That’s where we expect retrieval from internal documents to have lasting value.</p><a href="#traces" data-story="1">Revisit the KAlgebra example</a></div>
+<aside class="obs-plot obs-hypo" aria-label="A question for enterprise deployments">
+<h4>Which dates belong in the report?</h4>
+<p>A company switches to fiscal periods, but its software still defaults to calendar months. Could an agent pick the right dates from the software manual alone?</p>
+</aside></article></li></ol>
+</div></section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#overview"><img src="../assets/mark.svg" alt="">DemoCUA</a><span>Agents for scientific research · Dec 2026</span><button class="note-open">Methods</button><a href="#overview">Back to top</a></div></footer>
+<dialog id="notes" aria-labelledby="notesTitle">
+<div class="notes-bar"><div class="kicker"><span></span>RESEARCH NOTES</div><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+<section id="notesMain"><h2 id="notesTitle">Methods and sources</h2>
+<p>The overview highlights the model with the largest pass rate gain on each benchmark. We calculate changes in percentage points (pp) before rounding.</p>
+<details><summary>Collection and coverage</summary><p id="libraryNote"></p>
+<p>For each core text, we measured the share of chapters that Demo Forge collected. We then averaged those shares across 11 biomedical texts and, separately, across 7 geoscience texts in the OSWorld-Science development set.</p>
+<p>We timed the initial collection and three follow-up rounds. We used a sample of 192 documents per domain to estimate how long it would take to create cards, build a keyword index and publish the library. These estimates exclude query generation, vector indexing, additional image downloads and file transfers.</p></details>
+<details><summary>Retrieval and ranking</summary>
+<p>Demo Viewer uses a separate search index that can be rebuilt from the published Demo Library. The library stays fixed throughout a run.</p>
+<p>We tested all four search methods on the same 600 queries. Each domain contributed 100 questions with three phrasings each. The two development indexes held 28,259 biomedical cards and 12,930 geoscience cards. We count these 41,189 cards separately from the ScienceBoard and HyBioBench libraries.</p>
+<p><b>Recall@5</b> is the share of queries with a direct answer in the first five results. We also report the share of questions that meet this criterion for all three phrasings. <b>Precision@5</b> is the share of the five slots that contain a direct answer or useful supporting evidence. Empty slots and duplicate passages receive no credit. <b>NDCG@5</b> gives more weight to relevant passages near the top of the list.</p>
+<p>In the development study, our strongest configuration combined keyword and semantic search with ColBERT token matching and scores from Qwen and BGE. This configuration and keyword search both found direct answers for 399 queries and missed 39. Only the combined method found answers for 143 queries, while keyword search alone found answers for 19.</p></details>
+<details><summary>ScienceBoard-Verified scoring</summary>
+<p>We tested three models on 168 tasks, with three runs per task both with and without RAG. That gave us 504 attempts per model in each condition and 3,024 in total. The tasks covered Celestia (33), ChimeraX (28), GRASS GIS (34), KAlgebra (31), Lean (26) and TeXstudio (16).</p>
+<p>After fixing the MiKTeX environment, we reran TeXstudio C-03 and C-04 for all three models in both conditions. We replaced the original scores and turn counts for those 36 attempts only.</p>
+<p>Of 116 answers the automatic scorer rejected, we accepted 68 after review. The content was correct in each case. Of these answers, 59 included a unit or a word indicating quantity, 8 added an explanation and 1 included a thousands separator. We required exact agreement in value and precision, with correct units. We kept the original Lean scores and counted timeouts and incomplete attempts as failures.</p></details>
+<details><summary>ScienceBoard-Verified turns and retrieval</summary>
+<p>The live search comparison applies the same format review to 504 attempts per condition. Its offline results come from a separate set of runs. <button class="note-open study-more" data-note="sourceMethods">See study design</button></p>
+<p>In the main comparison, the Agent Harness automatically queries Demo Viewer when it receives the first screenshot with RAG enabled. That search does not use a turn. Each subsequent decision counts as one turn, including searches, waits and the final submission. We allowed 50 turns per task and kept the last 30 turns in context.</p>
+<p>The search budget was 10 queries per task, including the automatic query. Each search could return up to 5 passages totaling 6,000 characters, plus 2 images. By default, we average turns over all attempts. The matched comparison includes only tasks a model passed all six times across the two conditions. We calculate passes per 1,000 turns by dividing total passes by total turns and multiplying by 1,000.</p>
+<p id="recallAccounting"></p></details>
+<details><summary>HyBioBench evaluation</summary>
+<p>We compared 6.1-sol, 6.1-terra and 6.2-sol on 13 core tasks. We used the first three runs of each task, for 39 attempts per model and 117 attempts per condition. We excluded four specialist tasks and any additional runs.</p>
+<p>One valid model reply counts as one turn, including text-only replies and final answers. We combined fragments of the same reply and excluded empty or failed responses. ScienceBoard counts turns differently, so we report each benchmark separately.</p>
+<p><b>6.1-sol.</b> Both conditions had the same context and image budgets. Commands timed out after 600 seconds in the RAG condition. For the second run of the epitope task, we used the revised submission and its turn count. That brought the number of tasks passed in that run from 8 to 9 out of 13.</p>
+<p>Both conditions used the same reconstructed single-cell dataset. Six of the 17 files differed from the official release. We applied all five scoring thresholds to unrounded values. Both approaches used batch correction. The change in mean squared error comes from two internal validation splits in the third run with RAG and is separate from the benchmark score.</p>
+<p><b>6.1-terra.</b> Both conditions used a 600-second command timeout. The runs took place on different dates with different numbers of tasks running in parallel. We excluded five extra runs with RAG on each of two tasks because they had no matching baseline runs.</p>
+<p><b>6.2-sol.</b> Both conditions used a 600-second command timeout. We counted all 39 attempts in each condition. Invalid submissions counted as failures, including three without RAG and one with RAG.</p></details>
+<details><summary>Knowledge cards and original sources</summary>
+<p>We selected six examples from each library, independently of the 600 development queries. The cards summarize source passages, code and recorded outputs. Line numbers refer to the indexed versions. The GRASS GIS card combines two columns of commands into one. The KAlgebra output comes from a recorded test.</p>
+<p>The screenshots show example searches in Demo Viewer with the original Chinese controls. We flag cases where the archived search returned a different card from the one shown here.</p></details>
+<details><summary>Execution traces and attribution</summary>
+<p>We quote tasks in their original English. Screenshots come from ScienceBoard-Verified and OSWorld-Science runs. HyBioBench turn numbers count valid model replies. Each comparison pairs independent attempts at the same task in the same numbered run. The two attempts did not share a random seed.</p>
+<p>On turn 87 of the first enzyme variant run, the fifth search result was a <a href="https://scikit-learn.org/stable/auto_examples/applications/wikipedia_principal_eigenvector.html" target="_blank" rel="noreferrer">scikit-learn example</a> about links between Wikipedia pages. We illustrate <a href="https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.centrality.eigenvector_centrality.html" target="_blank" rel="noreferrer">eigenvector centrality</a> on a separate unweighted, undirected graph, scaling the highest score to 1. The agent used this feature after the search. In a different run it used a similar method without retrieving an explicit reference to it. The benchmark measures the entire workflow, so we cannot isolate the contribution of that one feature.</p></details>
+</section>
+
+<section id="sourceMethods" hidden>
+<h2 id="sourceMethodsTitle">How we compared live search and offline retrieval</h2>
+<p>We tested 6.1-terra with no retrieval, live search on selected public documentation sites, and offline retrieval from the Demo Library. Each condition covered the same 168 ScienceBoard-Verified tasks, with three attempts per task and 504 attempts in total. Each attempt allowed up to 50 turns. The two retrieval conditions allowed up to 10 lookups per attempt.</p>
+<h3>Scoring</h3>
+<p>We used the same scoring rules as in the main results. We credited answers with the correct content and precision when the evaluator rejected them solely for a unit, a counting word, extra explanation, or a thousands separator. The review restored 10 passes without retrieval and 9 each with live search and offline retrieval. We kept the original Lean scores.</p>
+<h3>Why the offline score differs from the main results</h3>
+<p>We reused the baseline, ran live search separately, and drew the offline results from a different batch of runs. After review, this batch had one more pass than the offline group in the main table. The two retrieval setups used different prompts and sources. We did not match random seeds across runs. The comparison measures the two systems as a whole, so we cannot isolate the effect of deduplication or ranking.</p>
+<h3>Pass rates and turns</h3>
+<p>The offline pass rate was 2.38 percentage points higher than the live search rate, with a 95% confidence interval of −0.40 to +5.36 points. Offline retrieval took 1.58 fewer turns per attempt on average, with a 95% interval of 0.90 to 2.26 fewer turns. We used 20,000 paired bootstrap samples of tasks, keeping the three attempts for each condition together.</p>
+<p>Mean turns include every attempt. We round each part of the chart separately. Of the 797 turns saved with offline retrieval, 596 came from actions other than search. On the 133 tasks both groups passed in all three runs, the agent used 3,610 turns with live search and 3,140 with offline retrieval.</p>
+<h3>How often did the same home page appear twice or more?</h3>
+<p>Across all 31 KAlgebra tasks, each group made 93 attempts. We checked the first lookup of each attempt and counted translations and releases of the same handbook home page together. Live search returned multiple versions of the home page in 81 attempts. Offline retrieval returned at most one per attempt.</p>
+<h3>How to read the plots for the three surface tasks</h3>
+<p>A single function z = f(x, y) cannot describe the entire surface in A-03, C-14, or C-17. We classified the first five results from the first lookup in each of nine attempts per retrieval method. Chapters include the source files for the documentation. Of the 24 offline results in the code and examples category, 10 came from application code and 14 from worked examples or test records. These categories describe the source of each result.</p>
+<p>We recorded the first formula the agent entered separately from the final score. The evaluator for the sphere task, C-14, checks the equation itself. Across the three surfaces, offline retrieval took 49% fewer turns on average than live search. On the two planes that fit z = f(x, y), C-15 and C-16, all three groups passed all six attempts.</p>
+</section>
+<section id="repeatability" hidden>
+<h2 id="repeatTitle">Tasks passed in all three runs</h2>
+<p>Of the 504 model–task pairs on ScienceBoard, 33 went from fewer than three passes to three with RAG. Another 16 went the other way, for a net gain of 17.</p>
+<div class="scroll-table"><table aria-labelledby="repeatTitle">
+<thead><tr><th scope="col">Model</th><th scope="col">Without RAG</th><th scope="col">With RAG</th><th scope="col">Gain</th></tr></thead>
+<tbody>
+<tr><th colspan="4" scope="rowgroup">ScienceBoard-Verified · 168 tasks</th></tr>
+<tr><th scope="row">HY4</th><td>118</td><td>124</td><td>+6</td></tr>
+<tr><th scope="row">GPT-6.1-sol</th><td>142</td><td>146</td><td>+4</td></tr>
+<tr><th scope="row">GPT-6.1-terra</th><td>136</td><td>143</td><td>+7</td></tr>
+</tbody>
+<tbody>
+<tr><th colspan="4" scope="rowgroup">HyBioBench · 13 core tasks</th></tr>
+<tr><th scope="row">GPT-6.1-sol</th><td>8</td><td>9</td><td>+1</td></tr>
+<tr><th scope="row">GPT-6.1-terra</th><td>6</td><td>7</td><td>+1</td></tr>
+<tr><th scope="row">GPT-6.2-sol</th><td>8</td><td>9</td><td>+1</td></tr>
+</tbody>
+</table></div>
+</section>
+<section id="obsProbe" hidden>
+<h2 id="probeTitle">How did the other models perform on the same tasks?</h2>
+<p>HY4 missed at least one run on 50 tasks. We split those tasks by whether HY4 improved with RAG, then pooled the results for 6.1-sol and 6.1-terra. Each task contributed six attempts per condition.</p>
+<div class="scroll-table"><table aria-labelledby="probeTitle">
+<thead><tr><th scope="col">HY4 group</th><th scope="col">Without RAG</th><th scope="col">With RAG</th><th scope="col">Change</th></tr></thead>
+<tbody><tr><td>Improved · 23</td><td>105/138</td><td>122/138</td><td>+12.32 pp</td></tr>
+<tr><td>No gain · 27</td><td>78/162</td><td>74/162</td><td>−2.47 pp</td></tr>
+<tr><td>Already 3/3 · 118</td><td>687/708</td><td>689/708</td><td>+0.28 pp</td></tr></tbody></table></div>
+</section>
+<section id="obsVersion" hidden>
+<h2 id="versionTitle">Where did retrieval help either version?</h2>
+<p>We excluded six tasks where we manually reviewed answer formatting. Of the remaining 162 tasks, 14 saw more passes with RAG for at least one model. Select a task to read the original instructions. Each cell shows passes out of three runs <span>without RAG → with RAG</span>.</p>
+<div class="scroll-table"><table aria-label="Tasks with more passes for at least one model"><thead><tr><th scope="col">Task</th><th scope="col">6.1-sol</th><th scope="col">6.2-sol</th></tr></thead><tbody><tr><th colspan="3" scope="rowgroup">6.1-sol only · 8 tasks</th></tr><tr><th scope="row"><button class="question-button" type="button" aria-expanded="false" data-prompt="Set the auto magnitude limit at 45 degrees to 9.0 and show labels for stars and open clusters in Celestia." data-row="question-Celestia-A-06">Celestia · A-06</button></th><td>1 → 3</td><td>3 → 3</td></tr><tr><th scope="row"><button class="question-button" type="button" aria-expanded="false" data-prompt="Go to the Andromeda Galaxy with time scale set to 6.25x faster in Celestia." data-row="question-Celestia-B-07">Celestia · B-07</button></th><td>0 → 3</td><td>3 → 3</td></tr><tr><th scope="row"><button class="question-button" type="button" aria-expanded="false" data-prompt="Approach Pluto and observe sol with time stopped in Celestia." data-row="question-Celestia-B-09">Celestia · B-09</button></th><td>2 → 3</td><td>0 → 0</td></tr><tr><th scope="row"><button class="question-button" type="button" aria-expanded="false" data-prompt="Display a complete view of the sun and its eight planets with their orbits shown in Celestia." data-row="question-Celestia-B-11">Celestia · B-11</button></th><td>0 → 1</td><td>1 → 1</td></tr><tr><th scope="row"><button class="question-button" type="button" aria-expanded="false" data-prompt="What is the radius, in light-years, of the globular cluster with the largest Distance (ly) value in Celestia&#x27;s Deep Sky Objects browser? Submit your answer with two decimal places." data-row="question-Celestia-C-10">Celestia · C-10</button></th><td>2 → 3</td><td>3 → 3</td></tr><tr><th scope="row"><button class="question-button" type="button" aria-expanded="false" data-prompt="Let current lighting to be ambient in ChimeraX." data-row="question-ChimeraX-A-09">ChimeraX · A-09</button></th><td>0 → 3</td><td>2 → 2</td></tr><tr><th scope="row"><button class="question-button" type="button" aria-expanded="false" data-prompt="Plot a curve of all points whose Euclidean distance product from (1, 0) and (-1, 0) is equal to 16 in KAlgebra." data-row="question-KAlgebra-C-12">KAlgebra · C-12</button></th><td>2 → 3</td><td>3 → 3</td></tr><tr><th scope="row"><button class="question-button" type="button" aria-expanded="false" data-prompt="Find the paper named &#x27;A New Method in the Problem of Three Cubes&#x27; via Google Scholar and copy its BibTeX to refs.bib, then save refs.bib." data-row="question-TeXstudio-B-04">TeXstudio · B-04</button></th><td>0 → 2</td><td>1 → 0</td></tr></tbody><tbody><tr><th colspan="3" scope="rowgroup">Both versions · 2 tasks</th></tr><tr><th scope="row"><button class="question-button" type="button" aria-expanded="false" data-prompt="Submit your answer: the number of bonds shown in the base pairs under plain styling." data-row="question-ChimeraX-C-05">ChimeraX · C-05</button></th><td>1 → 3</td><td>2 → 3</td></tr><tr><th scope="row"><button class="question-button" type="button" aria-expanded="false" data-prompt="Detect all clashes with VDW overlap ≥ 0.3Å in ChimeraX." data-row="question-ChimeraX-D-01">ChimeraX · D-01</button></th><td>2 → 3</td><td>0 → 3</td></tr></tbody><tbody><tr><th colspan="3" scope="rowgroup">6.2-sol only · 4 tasks</th></tr><tr><th scope="row"><button class="question-button" type="button" aria-expanded="false" data-prompt="Go to the moon of Eris and display its frame axes and direction vector to sun in Celestia." data-row="question-Celestia-B-05">Celestia · B-05</button></th><td>3 → 3</td><td>2 → 3</td></tr><tr><th scope="row"><button class="question-button" type="button" aria-expanded="false" data-prompt="What is the provincial administrative region corresponding to 35.319°N? Answer the question in local language." data-row="question-GrassGIS-C-02">GrassGIS · C-02</button></th><td>3 → 3</td><td>2 → 3</td></tr><tr><th scope="row"><button class="question-button" type="button" aria-expanded="false" data-prompt="Plot a sphere with diameter 2√2 and origin (0, 0, 0) in KAlgebra." data-row="question-KAlgebra-C-14">KAlgebra · C-14</button></th><td>3 → 3</td><td>2 → 3</td></tr><tr><th scope="row"><button class="question-button" type="button" aria-expanded="false" data-prompt="If the equation of a cylinder directrix is { x^2 + y^2 + z^2 = 1, 2x^2 + 2y^2 + z^2 = 2 } and the direction numbers of its busbar are -1, 0, 1, please plot this cylinder in KAlgebra." data-row="question-KAlgebra-C-17">KAlgebra · C-17</button></th><td>3 → 3</td><td>2 → 3</td></tr></tbody></table></div>
+<small>The 6.2-sol scores come from a separate, automatically scored ScienceBoard evaluation. We use them only for this comparison.</small>
+</section>
+</dialog>
+<dialog id="lightbox" aria-label="Enlarged image">
+<div class="light-tools"><p></p><button id="zoomToggle" aria-pressed="false" aria-controls="zoomArea">Actual size</button><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+<div id="zoomArea" tabindex="0" role="region" aria-label="Scrollable full-size image"><img alt=""></div>
+</dialog>
+</body></html>
