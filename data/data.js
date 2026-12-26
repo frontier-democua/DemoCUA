@@ -38,6 +38,999 @@ const DATA = {
    "编辑器手册、LaTeX 命令参考、排版模板"
   ]
  ],
+ "catalog": {
+  "counts": {
+   "documents_by_library": 61941,
+   "cards_by_library": 546035,
+   "distinct_card_ids": 213724,
+   "cases": 12,
+   "images": 2
+  },
+  "collections": [
+   {
+    "name": "ScienceBoard",
+    "release": "2026-12-10",
+    "documents": 10299,
+    "searchable_cards": 138376,
+    "distinct_card_ids": 138376
+   },
+   {
+    "name": "HyBioBench",
+    "release": "2026-12-16",
+    "documents": 51642,
+    "searchable_cards": 407659,
+    "distinct_card_ids": 75348
+   }
+  ],
+  "cases": [
+   {
+    "id": "celestia",
+    "collection": "ScienceBoard",
+    "label_zh": "Celestia",
+    "documents": 1027,
+    "searchable_cards": 12579,
+    "question_zh": "选中一个星系后，怎样飞到它附近？",
+    "answer_zh": "按 G 飞向星系。如果只想把星系移到画面中央，按 C 即可。",
+    "why_zh": "比较飞向目标和居中显示，说明两个导航快捷键会怎样改变画面。",
+    "viewer": {
+     "question_zh": "选中一个星系后，怎样飞到它附近？",
+     "search": {
+      "query": "Goto selected object keyboard",
+      "rank": 1,
+      "total": 13
+     },
+     "steps": [
+      {
+       "file": "lib-celestia-1.jpg",
+       "caption_zh": "搜索「Goto selected object keyboard」，选第 1 条。打开快捷键表，比较 Center 和 Goto。",
+       "label_zh": "搜索结果"
+      },
+      {
+       "file": "lib-celestia-2.jpg",
+       "caption_zh": "按 G 飞向选中的星系。按 C 只会把它移到画面中央。",
+       "label_zh": "知识卡片"
+      },
+      {
+       "file": "lib-celestia-3.jpg",
+       "caption_zh": "对照快捷键表第 30、31 行，C 对应 Center，G 对应 Goto。",
+       "label_zh": "原文与出处"
+      }
+     ],
+     "sameCard": true
+    },
+    "card": {
+     "lead_zh": "按 `G` 飞向星系。如果只想把星系移到画面中央，按 `C` 即可。",
+     "blocks": [
+      {
+       "type": "fields",
+       "style": "keys",
+       "rows": [
+        [
+         "G",
+         "飞到星系附近，观察位置随之改变。"
+        ],
+        [
+         "C",
+         "让星系出现在画面中央，观察位置不变。"
+        ]
+       ]
+      }
+     ]
+    },
+    "source": {
+     "label_zh": "Celestia 1.6.4 快捷键表",
+     "display_url": "https://github.com/CelestiaProject/Celestia/blob/1.6.4/controls.txt#L30-L31",
+     "location_zh": "第 30–31 行",
+     "work": "Celestia 1.6.4",
+     "section": "Keyboard and mouse controls",
+     "kind": "document",
+     "interpretation_zh": "Center 只调整视线，让目标居中。Goto 会改变观察位置，飞向选中的目标。",
+     "blocks": [
+      {
+       "type": "source_fields",
+       "rows": [
+        [
+         "C",
+         "Center on selected object"
+        ],
+        [
+         "G",
+         "Goto selected object"
+        ]
+       ],
+       "mark": "Goto selected object"
+      }
+     ]
+    }
+   },
+   {
+    "id": "chimerax",
+    "collection": "ScienceBoard",
+    "label_zh": "ChimeraX",
+    "documents": 315,
+    "searchable_cards": 2238,
+    "question_zh": "哪种环境光预设可以保留阴影？",
+    "answer_zh": "用 lighting soft。它和 lighting flat 都只用环境光，区别在于是否保留阴影。",
+    "why_zh": "把光照命令和手册中的图标放在一起，核对阴影效果。",
+    "viewer": {
+     "question_zh": "哪种环境光预设可以保留阴影？",
+     "search": {
+      "query": "lighting soft",
+      "rank": 2,
+      "total": 7
+     },
+     "steps": [
+      {
+       "file": "lib-chimerax-1.jpg",
+       "caption_zh": "搜索「lighting soft」，选第 2 条。打开 lighting 命令手册，查看光照预设。",
+       "label_zh": "搜索结果"
+      },
+      {
+       "file": "lib-chimerax-2.jpg",
+       "caption_zh": "使用 lighting soft。soft 和 flat 都只用环境光，只有 soft 保留阴影。",
+       "label_zh": "知识卡片"
+      },
+      {
+       "file": "lib-chimerax-3.jpg",
+       "caption_zh": "对照手册中 soft 和 flat 的配图，观察物体下方的阴影。",
+       "label_zh": "原文与出处"
+      }
+     ],
+     "sameCard": true
+    },
+    "card": {
+     "lead_zh": "用 `lighting soft`。它和 `lighting flat` 都只用环境光，区别在于是否保留阴影。",
+     "blocks": [
+      {
+       "type": "fields",
+       "style": "commands",
+       "rows": [
+        [
+         "lighting soft",
+         "从 64 个方向计算环境阴影。"
+        ],
+        [
+         "lighting flat",
+         "关闭阴影。"
+        ]
+       ]
+      }
+     ]
+    },
+    "source": {
+     "label_zh": "ChimeraX 1.9 光照命令手册",
+     "display_url": "https://github.com/RBVI/ChimeraX/blob/7048c533bbbb5abe674c625e5ad248a87f8d21b8/docs/user/commands/lighting.html#L90-L110",
+     "location_zh": "soft 和 flat 两项",
+     "work": "ChimeraX 1.9 · lighting",
+     "section": "Lighting presets",
+     "kind": "document",
+     "interpretation_zh": "手册用两个工具栏图标标识不同的预设。soft 图标中的方块下方有阴影，flat 图标中没有。",
+     "blocks": [
+      {
+       "type": "quote",
+       "text": "soft – ambient lighting only, ambient shadowing from 64 directions",
+       "mark": "ambient shadowing from 64 directions"
+      },
+      {
+       "type": "quote",
+       "text": "flat – ambient lighting only, no shadows",
+       "mark": "no shadows"
+      }
+     ],
+     "figures": [
+      {
+       "file": "lib-chimerax-softlight.png",
+       "name": "soft",
+       "alt_zh": "soft 的工具栏图标，方块下方有阴影"
+      },
+      {
+       "file": "lib-chimerax-flat.png",
+       "name": "flat",
+       "alt_zh": "flat 的工具栏图标，物体下方没有阴影"
+      }
+     ]
+    }
+   },
+   {
+    "id": "grass-gis",
+    "collection": "ScienceBoard",
+    "label_zh": "GRASS GIS",
+    "documents": 1063,
+    "searchable_cards": 14540,
+    "question_zh": "怎样给矢量图层的属性表添加文本字段？",
+    "answer_zh": "用 v.db.addcolumn 给图层 myroads 添加文本字段 myname。",
+    "why_zh": "同一条命令可以添加多列。对照原例，能看清只添加文本字段时要保留哪些参数。",
+    "viewer": {
+     "question_zh": "怎样给矢量图层的属性表添加文本字段？",
+     "search": {
+      "query": "v.db.addcolumn myroads",
+      "rank": 1,
+      "total": 3
+     },
+     "steps": [
+      {
+       "file": "lib-grass-gis-1.jpg",
+       "caption_zh": "搜索「v.db.addcolumn myroads」，选第 1 条。打开 v.db.addcolumn 手册，找到添加字段的示例。",
+       "label_zh": "搜索结果"
+      },
+      {
+       "file": "lib-grass-gis-2.jpg",
+       "caption_zh": "用 v.db.addcolumn 添加字段。示例中的 myname varchar(15) 表示名为 myname、最长 15 个字符的文本列。",
+       "label_zh": "知识卡片"
+      },
+      {
+       "file": "lib-grass-gis-3.jpg",
+       "caption_zh": "在 Adding two columns 示例中，逗号后面的 myname varchar(15) 就是文本字段。",
+       "label_zh": "原文与出处"
+      }
+     ],
+     "sameCard": true
+    },
+    "card": {
+     "lead_zh": "用 `v.db.addcolumn` 给图层 `myroads` 添加文本字段 `myname`。",
+     "blocks": [
+      {
+       "type": "code",
+       "label": "添加一列 · 由手册示例简化",
+       "text": "v.db.addcolumn myroads columns=\"myname varchar(15)\"",
+       "mark": "myname varchar(15)"
+      },
+      {
+       "type": "fields",
+       "style": "commands",
+       "rows": [
+        [
+         "myroads",
+         "换成要修改的图层名。"
+        ],
+        [
+         "myname",
+         "换成新字段的名称。"
+        ],
+        [
+         "varchar(15)",
+         "最多可填写 15 个字符。"
+        ]
+       ]
+      }
+     ]
+    },
+    "source": {
+     "label_zh": "GRASS GIS 8.4.1 模块手册",
+     "display_url": "https://grass.osgeo.org/grass84/manuals/v.db.addcolumn.html#examples",
+     "location_zh": "Adding two columns",
+     "work": "GRASS GIS 8.4.1 · v.db.addcolumn",
+     "section": "Examples · Adding two columns",
+     "kind": "document",
+     "interpretation_zh": "手册第二行同时添加了数值列 slope 和文本列 myname。知识卡片只保留了题目需要的文本列。",
+     "blocks": [
+      {
+       "type": "code",
+       "label": "手册示例",
+       "text": "g.copy vect=roadsmajor,myroads\nv.db.addcolumn myroads columns=\"slope double precision,myname varchar(15)\"\nv.info -c myroads",
+       "mark": "myname varchar(15)"
+      }
+     ]
+    }
+   },
+   {
+    "id": "kalgebra",
+    "collection": "ScienceBoard",
+    "label_zh": "KAlgebra",
+    "documents": 793,
+    "searchable_cards": 18350,
+    "question_zh": "怎样输入一个二阶矩阵并求它的行列式？",
+    "answer_zh": "依次输入下面两行，结果为 −2。m[1][2] 表示第 1 行、第 2 列的数。",
+    "why_zh": "读者可以按顺序输入两行表达式，用计算器的输出核对手算结果。",
+    "viewer": {
+     "question_zh": "怎样输入一个二阶矩阵并求它的行列式？",
+     "search": {
+      "query": "matrixrow determinant",
+      "rank": 1,
+      "total": 4
+     },
+     "steps": [
+      {
+       "file": "lib-kalgebra-1.jpg",
+       "caption_zh": "搜索「matrixrow determinant」，选第 1 条。打开二阶行列式的计算示例。",
+       "label_zh": "搜索结果"
+      },
+      {
+       "file": "lib-kalgebra-2.jpg",
+       "caption_zh": "用 matrixrow 分两行输入矩阵，第一行填 1 和 2，第二行填 3 和 4。行列式为 1 × 4 − 2 × 3 = −2。",
+       "label_zh": "知识卡片"
+      },
+      {
+       "file": "lib-kalgebra-3.jpg",
+       "caption_zh": "查看计算器的实测记录。输入矩阵和计算式后，输出为 Result: -2。",
+       "label_zh": "原文与出处"
+      }
+     ],
+     "sameCard": true
+    },
+    "card": {
+     "lead_zh": "依次输入下面两行，结果为 −2。`m[1][2]` 表示第 1 行、第 2 列的数。",
+     "blocks": [
+      {
+       "type": "code",
+       "label": "1. 逐行定义矩阵 m",
+       "text": "m:=matrix{matrixrow{1,2},matrixrow{3,4}}",
+       "mark": ""
+      },
+      {
+       "type": "code",
+       "label": "2. 计算行列式",
+       "text": "m[1][1]*m[2][2]-m[1][2]*m[2][1]",
+       "mark": ""
+      },
+      {
+       "type": "matrix",
+       "rows": [
+        [
+         "1",
+         "2"
+        ],
+        [
+         "3",
+         "4"
+        ]
+       ],
+       "expression": "1 × 4 − 2 × 3 = −2"
+      }
+     ]
+    },
+    "source": {
+     "label_zh": "KAlgebra-kai 1.0 计算器实测记录",
+     "display_url": null,
+     "location_zh": "二阶行列式实测记录",
+     "work": "KAlgebra-kai 1.0 · 计算器实测记录",
+     "section": "Determinant of a 2 by 2 matrix",
+     "kind": "runtime_example",
+     "interpretation_zh": "两行 Result 分别是计算器返回的矩阵和行列式。主对角线乘积为 4，另一条对角线的乘积为 6，结果是 −2。",
+     "blocks": [
+      {
+       "type": "code",
+       "label": "计算器输入与输出",
+       "text": "m:=matrix{matrixrow{1,2},matrixrow{3,4}}\nResult: matrix { matrixrow { 1, 2 }, matrixrow { 3, 4 } }\nm[1][1]*m[2][2]-m[1][2]*m[2][1]\nResult: -2",
+       "mark": "Result: -2"
+      }
+     ],
+     "related_code_url": "https://github.com/ShiinaHiiragi/kalgebra/blob/a7bad22db1b31121ae89b0d175f389aee04efdd0/src/consolemodel.cpp"
+    }
+   },
+   {
+    "id": "lean",
+    "collection": "ScienceBoard",
+    "label_zh": "Lean",
+    "documents": 6315,
+    "searchable_cards": 73703,
+    "question_zh": "要证明连续映射保持连通性，可以用哪条定理？",
+    "answer_zh": "用 mathlib 的 IsConnected.image。满足下列条件时，像集 f '' s 仍然连通。",
+    "why_zh": "在源码中核对定理名称和两个前提。",
+    "viewer": {
+     "question_zh": "要证明连续映射保持连通性，可以用哪条定理？",
+     "search": {
+      "query": "image connected set ContinuousOn",
+      "rank": 2,
+      "total": 32
+     },
+     "steps": [
+      {
+       "file": "lib-lean-1.jpg",
+       "caption_zh": "搜索「image connected set ContinuousOn」，选第 2 条。打开 Mathlib.Topology.Connected.Basic，查看连通集的像。",
+       "label_zh": "搜索结果"
+      },
+      {
+       "file": "lib-lean-2.jpg",
+       "caption_zh": "用 IsConnected.image。原集合 s 要连通，函数 f 要在 s 上连续。",
+       "label_zh": "知识卡片"
+      },
+      {
+       "file": "lib-lean-3.jpg",
+       "caption_zh": "查看 mathlib 第 296–299 行。定理签名中列出了 IsConnected s 和 ContinuousOn f s 两个条件。",
+       "label_zh": "原文与出处"
+      }
+     ],
+     "sameCard": true
+    },
+    "card": {
+     "lead_zh": "用 mathlib 的 `IsConnected.image`。满足下列条件时，像集 `f '' s` 仍然连通。",
+     "blocks": [
+      {
+       "type": "fields",
+       "style": "commands",
+       "rows": [
+        [
+         "IsConnected s",
+         "集合 s 是连通的。"
+        ],
+        [
+         "ContinuousOn f s",
+         "函数 f 在集合 s 上连续。"
+        ]
+       ]
+      },
+      {
+       "type": "code",
+       "label": "结论 · 像集仍然连通",
+       "text": "IsConnected (f '' s)",
+       "mark": ""
+      }
+     ]
+    },
+    "source": {
+     "label_zh": "Lean 4.14.0 · mathlib 源码",
+     "display_url": "https://github.com/leanprover-community/mathlib4/blob/4bbdccd9c5f862bf90ff12f0a9e2c8be032b9a84/Mathlib/Topology/Connected/Basic.lean#L296-L299",
+     "location_zh": "第 296–299 行",
+     "work": "Lean 4.14.0 · mathlib",
+     "section": "Mathlib.Topology.Connected.Basic",
+     "kind": "source_code",
+     "interpretation_zh": "H 证明集合 s 连通，hf 证明 f 在 s 上连续。冒号后的 IsConnected (f '' s) 就是结论。",
+     "blocks": [
+      {
+       "type": "code",
+       "label": "Lean 源码",
+       "text": "/-- The image of a connected set is connected as well. -/\nprotected theorem IsConnected.image [TopologicalSpace β] {s : Set α} (H : IsConnected s) (f : α → β)\n    (hf : ContinuousOn f s) : IsConnected (f '' s) :=\n  ⟨image_nonempty.mpr H.nonempty, H.isPreconnected.image f hf⟩",
+       "mark": "IsConnected.image"
+      }
+     ]
+    }
+   },
+   {
+    "id": "texstudio",
+    "collection": "ScienceBoard",
+    "label_zh": "TeXstudio",
+    "documents": 786,
+    "searchable_cards": 16966,
+    "question_zh": "怎样在表格中合并两列，并让标题居中？",
+    "answer_zh": "用 \\multicolumn 合并表头。2 表示跨两列，c 表示居中。把 Name 换成所需的标题。",
+    "why_zh": "从完整表格中看清参数对应的排版效果。",
+    "viewer": {
+     "question_zh": "怎样在表格中合并两列，并让标题居中？",
+     "search": {
+      "query": "multicolumn numcols",
+      "rank": 2,
+      "total": 6
+     },
+     "steps": [
+      {
+       "file": "lib-texstudio-1.jpg",
+       "caption_zh": "搜索「multicolumn numcols」，选第 2 条。打开 LaTeX2e 命令参考中的表格示例。",
+       "label_zh": "搜索结果"
+      },
+      {
+       "file": "lib-texstudio-2.jpg",
+       "caption_zh": "用 \\multicolumn{2}{c}{Name}。2 表示跨两列，c 表示居中，Name 可换成自己的标题。",
+       "label_zh": "知识卡片"
+      },
+      {
+       "file": "lib-texstudio-3.jpg",
+       "caption_zh": "原例把第二列和第三列合并为 Name，并用斜体显示标题。",
+       "label_zh": "原文与出处"
+      }
+     ],
+     "sameCard": true
+    },
+    "card": {
+     "lead_zh": "用 `\\multicolumn` 合并表头。`2` 表示跨两列，`c` 表示居中。把 `Name` 换成所需的标题。",
+     "blocks": [
+      {
+       "type": "code",
+       "label": "LaTeX 写法",
+       "text": "\\multicolumn{2}{c}{\\textit{Name}}",
+       "mark": "{2}{c}"
+      },
+      {
+       "type": "tabular",
+       "headers": [
+        "ID",
+        "Name",
+        "Age"
+       ],
+       "values": [
+        "978-0-393-03701-2",
+        "O’Brian",
+        "Patrick",
+        "55"
+       ]
+      }
+     ]
+    },
+    "source": {
+     "label_zh": "LaTeX2e 命令参考 · 第 8.23.1 节",
+     "display_url": "https://latexref.xyz/dev/latex2e.html#g_t_005cmulticolumn",
+     "location_zh": "跨列表头示例",
+     "work": "LaTeX2e 命令参考",
+     "section": "第 8.23.1 节 · \\multicolumn",
+     "kind": "document",
+     "interpretation_zh": "第二列和第三列共用一个标题 Name。命令中的 \\textit 让标题以斜体显示。",
+     "blocks": [
+      {
+       "type": "code",
+       "label": "LaTeX 原例",
+       "text": "\\begin{tabular}{lccl}\n  \\textit{ID}       &\\multicolumn{2}{c}{\\textit{Name}} &\\textit{Age} \\\\\n  \\hline\n  978-0-393-03701-2 &O'Brian &Patrick                  &55           \\\\\n  ...\n\\end{tabular}",
+       "mark": "\\multicolumn{2}{c}{\\textit{Name}}"
+      }
+     ]
+    }
+   },
+   {
+    "id": "clinical-medical-genetics",
+    "collection": "HyBioBench",
+    "label_zh": "临床与医学遗传学",
+    "documents": 7757,
+    "searchable_cards": 62607,
+    "question_zh": "肿瘤基因检测能替代遗传性癌症风险检测吗？",
+    "answer_zh": "不能。肿瘤基因检测有时也能发现遗传变异，但两种检测回答的问题不同。",
+    "why_zh": "核对两个名称相近的检测各自回答什么问题。",
+    "viewer": {
+     "question_zh": "肿瘤基因检测能替代遗传性癌症风险检测吗？",
+     "search": {
+      "query": "tumor genetic testing",
+      "rank": 1,
+      "total": 6
+     },
+     "steps": [
+      {
+       "file": "lib-clinical-medical-genetics-1.jpg",
+       "caption_zh": "搜索「tumor genetic testing」，选第 1 条。查看美国国家癌症研究所对两种检测的区分。",
+       "label_zh": "搜索结果"
+      },
+      {
+       "file": "lib-clinical-medical-genetics-2.jpg",
+       "caption_zh": "不能。肿瘤基因检测主要查找后天出现的基因变化。它有时也能发现遗传变异，但两种检测的用途不同。",
+       "label_zh": "知识卡片"
+      },
+      {
+       "file": "lib-clinical-medical-genetics-3.jpg",
+       "caption_zh": "美国国家癌症研究所的说明指出，即使检测到遗传变异，肿瘤检测也不能替代遗传风险检测。",
+       "label_zh": "原文与出处"
+      }
+     ],
+     "sameCard": true
+    },
+    "card": {
+     "lead_zh": "不能。肿瘤基因检测有时也能发现遗传变异，但两种检测回答的问题不同。",
+     "blocks": [
+      {
+       "type": "fields",
+       "style": "plain",
+       "rows": [
+        [
+         "肿瘤基因检测",
+         "肿瘤细胞中出现了哪些后天的基因变化？"
+        ],
+        [
+         "遗传风险检测",
+         "是否携带会增加患癌风险的遗传变异？"
+        ]
+       ]
+      }
+     ]
+    },
+    "source": {
+     "label_zh": "美国国家癌症研究所（NCI）",
+     "display_url": "https://www.cancer.gov/about-cancer/causes-prevention/genetics/genetic-testing-fact-sheet",
+     "location_zh": "库内文本第 82 行",
+     "work": "美国国家癌症研究所（NCI）",
+     "section": "Genetic Testing for Inherited Cancer Risk",
+     "kind": "document",
+     "interpretation_zh": "原文中的 It 指肿瘤基因检测。即使它发现了遗传变异，也不能替代遗传性癌症风险检测。",
+     "blocks": [
+      {
+       "type": "quote",
+       "text": "It can sometimes detect inherited changes as well, but it does not replace testing for inherited cancer risk.",
+       "mark": "does not replace testing for inherited cancer risk"
+      }
+     ]
+    }
+   },
+   {
+    "id": "drug-discovery-admet",
+    "collection": "HyBioBench",
+    "label_zh": "药物发现与 ADMET",
+    "documents": 9010,
+    "searchable_cards": 71601,
+    "question_zh": "初始药量为 500 mg，经过两个半衰期还剩多少？",
+    "answer_zh": "还剩 125 mg，也就是初始量的四分之一。教材示例中的半衰期为 4 小时，每过 4 小时药量减半。",
+    "why_zh": "用教材中的连续两次变化解释半衰期。",
+    "viewer": {
+     "question_zh": "教材例子中，经过两个半衰期，药物还剩多少？",
+     "search": {
+      "query": "half life pharmacokinetics",
+      "rank": 1,
+      "total": 5
+     },
+     "steps": [
+      {
+       "file": "lib-drug-discovery-admet-1.jpg",
+       "caption_zh": "搜索「half life pharmacokinetics」，选第 1 条。查看 OpenStax 药理学教材中 Half-Life 一节。",
+       "label_zh": "搜索结果"
+      },
+      {
+       "file": "lib-drug-discovery-admet-2.jpg",
+       "caption_zh": "还剩最初的四分之一。第一个半衰期后剩一半，再过一个半衰期，这一半又减半。",
+       "label_zh": "知识卡片"
+      },
+      {
+       "file": "lib-drug-discovery-admet-3.jpg",
+       "caption_zh": "教材用半衰期为 4 小时的例子，分别列出第 4 小时和第 8 小时的剩余量。",
+       "label_zh": "原文与出处"
+      }
+     ],
+     "sameCard": true
+    },
+    "card": {
+     "lead_zh": "还剩 125 mg，也就是初始量的四分之一。教材示例中的半衰期为 4 小时，每过 4 小时药量减半。",
+     "blocks": [
+      {
+       "type": "amounts",
+       "rows": [
+        [
+         "最初",
+         500
+        ],
+        [
+         "4 小时后",
+         250
+        ],
+        [
+         "8 小时后",
+         125
+        ]
+       ]
+      }
+     ]
+    },
+    "source": {
+     "label_zh": "OpenStax《Pharmacology for Nurses》第 2.2 节",
+     "display_url": "https://openstax.org/books/pharmacology/pages/2-2-pharmacokinetics-and-pharmacodynamics",
+     "location_zh": "库内文本第 72 行",
+     "work": "OpenStax · Pharmacology for Nurses",
+     "section": "2.2 Pharmacokinetics and Pharmacodynamics · Half-Life",
+     "kind": "document",
+     "interpretation_zh": "教材给出的半衰期是 4 小时。4 小时后剩下 250 mg，再过 4 小时剩下 125 mg。",
+     "blocks": [
+      {
+       "type": "quote",
+       "text": "a 500 mg tablet with a half-life of 4 hours",
+       "mark": "half-life of 4 hours"
+      },
+      {
+       "type": "quote",
+       "text": "Eight hours following administration, the amount remaining will be 125 mg.",
+       "mark": "125 mg"
+      }
+     ]
+    }
+   },
+   {
+    "id": "microbiology-amr",
+    "collection": "HyBioBench",
+    "label_zh": "微生物学与耐药性",
+    "documents": 8416,
+    "searchable_cards": 66344,
+    "question_zh": "产生耐药性的是人体，还是微生物？",
+    "answer_zh": "微生物会产生耐药性。CDC 特别说明，人体本身并没有因此对抗生素产生抗性。",
+    "why_zh": "CDC 直接解释了耐药性的主体，读者可以对照原文辨别一个常见误解。",
+    "viewer": {
+     "question_zh": "说到耐药性，发生变化的是人还是微生物？",
+     "search": {
+      "query": "antimicrobial resistance defeat drugs",
+      "rank": 1,
+      "total": 4
+     },
+     "steps": [
+      {
+       "file": "lib-microbiology-amr-1.jpg",
+       "caption_zh": "搜索「antimicrobial resistance defeat drugs」，选第 1 条。打开美国疾控中心对微生物耐药性的定义。",
+       "label_zh": "搜索结果"
+      },
+      {
+       "file": "lib-microbiology-amr-2.jpg",
+       "caption_zh": "产生耐药性的是微生物。原本能杀死它们的药物，可能不再有效。",
+       "label_zh": "知识卡片"
+      },
+      {
+       "file": "lib-microbiology-amr-3.jpg",
+       "caption_zh": "在 Key points 第一条中，定义的主语是 germs，指微生物。",
+       "label_zh": "原文与出处"
+      }
+     ],
+     "sameCard": false
+    },
+    "card": {
+     "lead_zh": "微生物会产生耐药性。CDC 特别说明，人体本身并没有因此对抗生素产生抗性。",
+     "blocks": [
+      {
+       "type": "fields",
+       "style": "plain",
+       "rows": [
+        [
+         "耐药细菌",
+         "原本能杀死它的抗生素可能失效。"
+        ],
+        [
+         "感染者",
+         "由耐药细菌引起的感染可能更难治疗。"
+        ]
+       ]
+      }
+     ]
+    },
+    "source": {
+     "label_zh": "美国疾控中心（CDC）",
+     "display_url": "https://www.cdc.gov/antimicrobial-resistance/about/index.html#cdc_health_safety_special_topic_types-5-things-to-know",
+     "location_zh": "库内文本第 69–70 行",
+     "work": "美国疾控中心（CDC）",
+     "section": "About Antimicrobial Resistance · 5 things to know",
+     "kind": "document",
+     "interpretation_zh": "第一处的 It 指耐药性。第二处的 resistant germs 指耐药微生物，说明这类微生物引起的感染可能更难治疗。",
+     "blocks": [
+      {
+       "type": "quote",
+       "text": "It does NOT mean your body is resistant to antibiotics or antifungals.",
+       "mark": "does NOT mean your body is resistant"
+      },
+      {
+       "type": "quote",
+       "text": "Infections caused by resistant germs are difficult—sometimes impossible—to treat.",
+       "mark": "resistant germs"
+      }
+     ]
+    }
+   },
+   {
+    "id": "protein-structure-interactions",
+    "collection": "HyBioBench",
+    "label_zh": "蛋白质结构与相互作用",
+    "documents": 8670,
+    "searchable_cards": 68450,
+    "question_zh": "PDBx/mmCIF 文件中，哪三个字段记录原子的三维坐标？",
+    "answer_zh": "列名末尾的 x、y、z 对应三个坐标轴。下表以手册中的第一个原子为例。",
+    "why_zh": "用真实的结构文件片段把字段名和数值一一对应，读者可以直接核对三个坐标。",
+    "viewer": {
+     "question_zh": "PDBx/mmCIF 文件把原子坐标存在哪里？",
+     "search": {
+      "query": "PDBx mmCIF atom records",
+      "rank": 1,
+      "total": 22
+     },
+     "steps": [
+      {
+       "file": "lib-protein-structure-interactions-1.jpg",
+       "caption_zh": "搜索「PDBx mmCIF atom records」，选第 1 条。查看 wwPDB 关于原子记录格式的说明。",
+       "label_zh": "搜索结果"
+      },
+      {
+       "file": "lib-protein-structure-interactions-2.jpg",
+       "caption_zh": "坐标记录在 ATOM_SITE 数据类别中。读取结构文件时，可以从这里查找各原子的位置。",
+       "label_zh": "知识卡片"
+      },
+      {
+       "file": "lib-protein-structure-interactions-3.jpg",
+       "caption_zh": "wwPDB 的常见问题在解释原子记录时，明确指出坐标属于 ATOM_SITE。",
+       "label_zh": "原文与出处"
+      }
+     ],
+     "sameCard": false
+    },
+    "card": {
+     "lead_zh": "列名末尾的 x、y、z 对应三个坐标轴。下表以手册中的第一个原子为例。",
+     "blocks": [
+      {
+       "type": "fields",
+       "style": "commands",
+       "rows": [
+        [
+         "_atom_site.Cartn_x",
+         "X 坐标为 6.204"
+        ],
+        [
+         "_atom_site.Cartn_y",
+         "Y 坐标为 16.869"
+        ],
+        [
+         "_atom_site.Cartn_z",
+         "Z 坐标为 4.854"
+        ]
+       ]
+      }
+     ]
+    },
+    "source": {
+     "label_zh": "wwPDB 格式说明",
+     "display_url": "https://mmcif.wwpdb.org/docs/faqs/pdbx-mmcif-faq-general.html",
+     "location_zh": "库内文本第 57–59、73 行",
+     "work": "wwPDB 格式说明",
+     "section": "PDBx/mmCIF General FAQ",
+     "kind": "document",
+     "interpretation_zh": "手册示例中，第 11 至 13 列依次是 X、Y、Z 坐标。读取其他文件时，以各自的列名和顺序为准。",
+     "blocks": [
+      {
+       "type": "code",
+       "label": "坐标字段",
+       "text": "_atom_site.Cartn_x\n_atom_site.Cartn_y\n_atom_site.Cartn_z",
+       "mark": ""
+      },
+      {
+       "type": "code",
+       "label": "第一个原子的记录",
+       "text": "ATOM   1    N  N   . VAL A 1 1   ? 6.204   16.869  4.854   1.00 49.05 ? ? ? ? ? ? 1   VAL A N   1",
+       "mark": "6.204   16.869  4.854"
+      }
+     ]
+    }
+   },
+   {
+    "id": "single-cell-spatial-omics",
+    "collection": "HyBioBench",
+    "label_zh": "单细胞与空间组学",
+    "documents": 9027,
+    "searchable_cards": 69464,
+    "question_zh": "哪个文件记录了条形码在组织切片上的位置？",
+    "answer_zh": "查找条形码坐标文件。EMBL-EBI 在空间转录组文件清单中把它列为 Barcode coordinates。",
+    "why_zh": "从文件清单查找坐标映射，区分文件用途、示例名和是否必填。",
+    "viewer": {
+     "question_zh": "哪个文件记录了条形码在组织切片上的位置？",
+     "search": {
+      "query": "barcode spatial coordinates",
+      "rank": 1,
+      "total": 3
+     },
+     "steps": [
+      {
+       "file": "lib-single-cell-spatial-omics-1.jpg",
+       "caption_zh": "搜索「barcode spatial coordinates」，选第 1 条。打开空间转录组数据说明，查看文件清单。",
+       "label_zh": "搜索结果"
+      },
+      {
+       "file": "lib-single-cell-spatial-omics-2.jpg",
+       "caption_zh": "在 EMBL-EBI 列出的示例中，barcode_mappings.parquet 把每个条形码与切片上的空间坐标对应起来。",
+       "label_zh": "知识卡片"
+      },
+      {
+       "file": "lib-single-cell-spatial-omics-3.jpg",
+       "caption_zh": "查看 Barcode coordinates 这一行。文件名列给出示例，最后一列注明该文件在测序数据中为可选项。",
+       "label_zh": "原文与出处"
+      }
+     ],
+     "sameCard": true
+    },
+    "card": {
+     "lead_zh": "查找条形码坐标文件。EMBL-EBI 在空间转录组文件清单中把它列为 `Barcode coordinates`。",
+     "blocks": [
+      {
+       "type": "fields",
+       "style": "attributes",
+       "rows": [
+        [
+         "示例文件",
+         "barcode_mappings.parquet"
+        ],
+        [
+         "记录内容",
+         "每个条形码及其在切片上的空间坐标。"
+        ],
+        [
+         "提交要求",
+         "提交基于测序的空间转录组数据时，这份文件可选。"
+        ]
+       ]
+      }
+     ]
+    },
+    "source": {
+     "label_zh": "EMBL-EBI 空间转录组文件说明",
+     "display_url": "https://www.ebi.ac.uk/spatial-transcriptomics/metadata",
+     "location_zh": "库内表格第 12、16 行",
+     "work": "EMBL-EBI 空间转录组文件说明",
+     "section": "Spatial Transcriptomics Portal · Metadata",
+     "kind": "document",
+     "interpretation_zh": "文件名出现在 Example 一栏，只是示例。Sequencing-based ST 一栏的 optional 表示提交测序数据时可选。",
+     "blocks": [
+      {
+       "type": "source_fields",
+       "rows": [
+        [
+         "Field",
+         "Barcode coordinates"
+        ],
+        [
+         "Definition",
+         "File containing the list of barcodes and their spatial coordinates on the slide"
+        ],
+        [
+         "Example",
+         "barcode_mappings.parquet"
+        ],
+        [
+         "Sequencing-based ST",
+         "optional"
+        ]
+       ],
+       "mark": "barcode_mappings.parquet"
+      }
+     ]
+    }
+   },
+   {
+    "id": "variant-interpretation-genetics",
+    "collection": "HyBioBench",
+    "label_zh": "变异解读与遗传学",
+    "documents": 8762,
+    "searchable_cards": 69193,
+    "question_zh": "拷贝数变异和染色体重排同属哪一类遗传变异？",
+    "answer_zh": "两者都属于结构变异。这类变异通常涉及较长的 DNA 片段。",
+    "why_zh": "通过同一段课程原文核对两个术语的分类关系。",
+    "viewer": {
+     "question_zh": "拷贝数变异和染色体重排都属于结构变异吗？",
+     "search": {
+      "query": "structural variation",
+      "rank": 1,
+      "total": 44
+     },
+     "steps": [
+      {
+       "file": "lib-variant-interpretation-genetics-1.jpg",
+       "caption_zh": "搜索「structural variation」，选第 1 条。查看 EMBL-EBI 课程对结构变异的分类。",
+       "label_zh": "搜索结果"
+      },
+      {
+       "file": "lib-variant-interpretation-genetics-2.jpg",
+       "caption_zh": "都属于。结构变异通常涉及较长的 DNA 片段，既包括拷贝数的变化，也包括染色体重排。",
+       "label_zh": "知识卡片"
+      },
+      {
+       "file": "lib-variant-interpretation-genetics-3.jpg",
+       "caption_zh": "在 Structural variation 一节中，原文把这两种变化列在同一类下。",
+       "label_zh": "原文与出处"
+      }
+     ],
+     "sameCard": true
+    },
+    "card": {
+     "lead_zh": "两者都属于结构变异。这类变异通常涉及较长的 DNA 片段。",
+     "blocks": [
+      {
+       "type": "fields",
+       "style": "plain",
+       "rows": [
+        [
+         "拷贝数变异",
+         "某段 DNA 的拷贝数发生变化。"
+        ],
+        [
+         "染色体重排",
+         "染色体片段的位置或排列发生变化。"
+        ]
+       ]
+      }
+     ]
+    },
+    "source": {
+     "label_zh": "EMBL-EBI 人类遗传变异课程",
+     "display_url": "https://www.ebi.ac.uk/training/online/courses/human-genetic-variation-introduction/what-is-genetic-variation/types-of-genetic-variation/",
+     "location_zh": "库内文本第 15–16 行",
+     "work": "EMBL-EBI 人类遗传变异课程",
+     "section": "Human genetic variation · Structural variation",
+     "kind": "document",
+     "interpretation_zh": "教材在 Structural variation（结构变异）下列出了这两种情况。",
+     "blocks": [
+      {
+       "type": "quote",
+       "text": "Structural variation\nTypically used to describe genetic variation that occurs over a larger DNA sequence. This category of genetic variation includes both copy number variation and chromosomal rearrangement events.",
+       "mark": "both copy number variation and chromosomal rearrangement events"
+      }
+     ]
+    }
+   }
+  ],
+  "labels": [
+   "知识卡片",
+   "原文与出处"
+  ]
+ },
  "coverage": {
   "biomed": [
    [
@@ -1976,6 +2969,24 @@ const DATA = {
    ]
   ]
  ],
+ "exampleIDs": [
+  "q020",
+  "g013",
+  "q022",
+  "g065",
+  "g015",
+  "g040",
+  "q074",
+  "q110",
+  "g073",
+  "q134",
+  "g064",
+  "q139",
+  "g038",
+  "q198",
+  "g089",
+  "q128"
+ ],
  "bio": [
   {
    "responses": [
@@ -2264,6 +3275,612 @@ const DATA = {
    0.543459
   ]
  ],
+ "bioTerra": [
+  {
+   "responses": [
+    [
+     136,
+     201,
+     165
+    ],
+    [
+     336,
+     382,
+     334
+    ],
+    [
+     182,
+     288,
+     251
+    ],
+    [
+     240,
+     245,
+     147
+    ],
+    [
+     227,
+     248,
+     255
+    ],
+    [
+     186,
+     114,
+     116
+    ],
+    [
+     344,
+     185,
+     82
+    ],
+    [
+     306,
+     161,
+     213
+    ],
+    [
+     168,
+     151,
+     167
+    ],
+    [
+     236,
+     285,
+     213
+    ],
+    [
+     296,
+     450,
+     273
+    ],
+    [
+     150,
+     122,
+     84
+    ],
+    [
+     226,
+     392,
+     189
+    ]
+   ],
+   "passed": [
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "responses": [
+    [
+     147,
+     246,
+     181
+    ],
+    [
+     282,
+     318,
+     306
+    ],
+    [
+     215,
+     368,
+     438
+    ],
+    [
+     273,
+     171,
+     306
+    ],
+    [
+     235,
+     285,
+     216
+    ],
+    [
+     132,
+     184,
+     216
+    ],
+    [
+     184,
+     289,
+     112
+    ],
+    [
+     176,
+     380,
+     233
+    ],
+    [
+     134,
+     109,
+     167
+    ],
+    [
+     252,
+     243,
+     209
+    ],
+    [
+     178,
+     192,
+     221
+    ],
+    [
+     136,
+     98,
+     168
+    ],
+    [
+     253,
+     325,
+     361
+    ]
+   ],
+   "passed": [
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "bioSol62": [
+  {
+   "passed": [
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "responses": [
+    [
+     207,
+     124,
+     106
+    ],
+    [
+     43,
+     80,
+     55
+    ],
+    [
+     79,
+     3,
+     3
+    ],
+    [
+     77,
+     71,
+     5
+    ],
+    [
+     95,
+     80,
+     78
+    ],
+    [
+     77,
+     91,
+     96
+    ],
+    [
+     77,
+     67,
+     56
+    ],
+    [
+     61,
+     96,
+     2
+    ],
+    [
+     86,
+     45,
+     56
+    ],
+    [
+     73,
+     117,
+     105
+    ],
+    [
+     72,
+     58,
+     83
+    ],
+    [
+     64,
+     79,
+     66
+    ],
+    [
+     90,
+     102,
+     70
+    ]
+   ]
+  },
+  {
+   "passed": [
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "responses": [
+    [
+     108,
+     101,
+     96
+    ],
+    [
+     84,
+     93,
+     74
+    ],
+    [
+     70,
+     66,
+     20
+    ],
+    [
+     56,
+     89,
+     54
+    ],
+    [
+     84,
+     64,
+     105
+    ],
+    [
+     96,
+     68,
+     92
+    ],
+    [
+     47,
+     73,
+     51
+    ],
+    [
+     102,
+     70,
+     90
+    ],
+    [
+     47,
+     68,
+     56
+    ],
+    [
+     62,
+     110,
+     110
+    ],
+    [
+     74,
+     80,
+     50
+    ],
+    [
+     78,
+     70,
+     83
+    ],
+    [
+     94,
+     102,
+     91
+    ]
+   ]
+  }
+ ],
+ "terraScores": {
+  "admet": {
+   "task": 1,
+   "groups": [
+    [
+     [
+      0.07317573223464366
+     ],
+     [
+      0.066542596046411
+     ],
+     [
+      0.07686722471821708
+     ]
+    ],
+    [
+     [
+      0.09098363121091946
+     ],
+     [
+      0.09304838393079107
+     ],
+     [
+      0.08180384703533501
+     ]
+    ]
+   ],
+   "metric": "mean_signed_skill"
+  },
+  "pgx": {
+   "task": 6,
+   "groups": [
+    [
+     [
+      0.46271059748508014
+     ],
+     [
+      0.46683202277233243
+     ],
+     [
+      0.4546634888315381
+     ]
+    ],
+    [
+     [
+      0.48262587681037916
+     ],
+     [
+      0.4970234951797437
+     ],
+     [
+      0.44447717191627
+     ]
+    ]
+   ],
+   "metric": "gene_macro_spearman"
+  }
+ },
  "caseScores": {
   "multiome": {
    "task": 11,
@@ -2549,16 +4166,16 @@ const DATA = {
      15
     ],
     "steps": [
-     174,
-     176,
-     153
+     144,
+     145,
+     135
     ],
     "searches": [
      0,
      0,
      0
     ],
-    "avgSteps": 10.479166666666666,
+    "avgSteps": 8.833333333333334,
     "passRate": 93.75
    },
    "All": {
@@ -2569,16 +4186,16 @@ const DATA = {
      146
     ],
     "steps": [
-     1343,
-     1281,
-     1330
+     1313,
+     1250,
+     1312
     ],
     "searches": [
      0,
      0,
      0
     ],
-    "avgSteps": 7.845238095238095,
+    "avgSteps": 7.688492063492063,
     "passRate": 87.10317460317461
    }
   },
@@ -2686,42 +4303,42 @@ const DATA = {
    "TeXstudio": {
     "tasks": 16,
     "passes": [
-     14,
+     15,
      16,
      15
     ],
     "steps": [
-     176,
-     196,
-     145
+     172,
+     172,
+     126
     ],
     "searches": [
      17,
-     26,
+     25,
      19
     ],
-    "avgSteps": 10.770833333333334,
-    "passRate": 93.75
+    "avgSteps": 9.791666666666666,
+    "passRate": 95.83333333333333
    },
    "All": {
     "tasks": 168,
     "passes": [
-     147,
+     148,
      150,
      149
     ],
     "steps": [
-     1298,
-     1354,
-     1271
+     1294,
+     1330,
+     1252
     ],
     "searches": [
      304,
-     306,
+     305,
      301
     ],
-    "avgSteps": 7.783730158730159,
-    "passRate": 88.4920634920635
+    "avgSteps": 7.690476190476191,
+    "passRate": 88.69047619047619
    }
   },
   "6.1-terra": {
@@ -2833,16 +4450,16 @@ const DATA = {
      15
     ],
     "steps": [
-     138,
-     138,
-     148
+     119,
+     114,
+     133
     ],
     "searches": [
      0,
      0,
      0
     ],
-    "avgSteps": 8.833333333333334,
+    "avgSteps": 7.625,
     "passRate": 95.83333333333333
    },
    "All": {
@@ -2853,16 +4470,16 @@ const DATA = {
      143
     ],
     "steps": [
-     1532,
-     1447,
-     1515
+     1513,
+     1423,
+     1500
     ],
     "searches": [
      0,
      0,
      0
     ],
-    "avgSteps": 8.916666666666666,
+    "avgSteps": 8.801587301587302,
     "passRate": 85.51587301587301
    }
   },
@@ -2972,40 +4589,40 @@ const DATA = {
     "passes": [
      15,
      15,
-     13
+     15
     ],
     "steps": [
-     150,
-     151,
-     140
+     124,
+     127,
+     117
     ],
     "searches": [
      18,
-     18,
-     19
+     19,
+     18
     ],
-    "avgSteps": 9.1875,
-    "passRate": 89.58333333333333
+    "avgSteps": 7.666666666666667,
+    "passRate": 93.75
    },
    "All": {
     "tasks": 168,
     "passes": [
      147,
      146,
-     143
+     145
     ],
     "steps": [
-     1445,
-     1454,
-     1485
+     1419,
+     1430,
+     1462
     ],
     "searches": [
      351,
-     365,
-     361
+     366,
+     360
     ],
-    "avgSteps": 8.698412698412698,
-    "passRate": 86.5079365079365
+    "avgSteps": 8.553571428571429,
+    "passRate": 86.9047619047619
    }
   },
   "hy4": {
@@ -3113,41 +4730,41 @@ const DATA = {
     "tasks": 16,
     "passes": [
      14,
-     14,
+     13,
      15
     ],
     "steps": [
-     282,
-     276,
-     239
+     234,
+     243,
+     196
     ],
     "searches": [
      0,
      0,
      0
     ],
-    "avgSteps": 16.604166666666668,
-    "passRate": 89.58333333333333
+    "avgSteps": 14.020833333333334,
+    "passRate": 87.5
    },
    "All": {
     "tasks": 168,
     "passes": [
      132,
-     135,
+     134,
      134
     ],
     "steps": [
-     2703,
-     2464,
-     2477
+     2655,
+     2431,
+     2434
     ],
     "searches": [
      0,
      0,
      0
     ],
-    "avgSteps": 15.166666666666666,
-    "passRate": 79.56349206349206
+    "avgSteps": 14.920634920634921,
+    "passRate": 79.36507936507937
    }
   },
   "hy4+rag": {
@@ -3259,16 +4876,16 @@ const DATA = {
      15
     ],
     "steps": [
-     297,
-     292,
-     277
+     254,
+     273,
+     242
     ],
     "searches": [
      20,
-     22,
-     24
+     23,
+     23
     ],
-    "avgSteps": 18.041666666666668,
+    "avgSteps": 16.020833333333332,
     "passRate": 83.33333333333333
    },
    "All": {
@@ -3279,16 +4896,16 @@ const DATA = {
      139
     ],
     "steps": [
-     2681,
-     2531,
-     2582
+     2638,
+     2512,
+     2547
     ],
     "searches": [
      683,
-     633,
-     660
+     634,
+     659
     ],
-    "avgSteps": 15.464285714285714,
+    "avgSteps": 15.271825396825397,
     "passRate": 82.34126984126983
    }
   }
@@ -3449,29 +5066,29 @@ const DATA = {
     "all": [
      [
       48,
-      797,
-      43,
+      673,
+      42,
       0
      ],
      [
       48,
-      866,
+      769,
       40,
       18
      ]
     ],
     "stable": [
      [
-      27,
-      373,
-      27,
+      24,
+      214,
+      24,
       0
      ],
      [
-      27,
-      398,
-      27,
-      13
+      24,
+      268,
+      24,
+      10
      ]
     ]
    },
@@ -3479,29 +5096,29 @@ const DATA = {
     "all": [
      [
       504,
-      7644,
-      401,
+      7520,
+      400,
       0
      ],
      [
       504,
-      7794,
+      7697,
       415,
       1483
      ]
     ],
     "stable": [
      [
-      327,
-      2572,
-      327,
+      324,
+      2413,
+      324,
       0
      ],
      [
-      327,
-      2894,
-      327,
-      680
+      324,
+      2764,
+      324,
+      677
      ]
     ]
    }
@@ -3661,28 +5278,28 @@ const DATA = {
     "all": [
      [
       48,
-      503,
+      424,
       45,
       0
      ],
      [
       48,
-      517,
-      45,
-      14
+      470,
+      46,
+      13
      ]
     ],
     "stable": [
      [
-      39,
-      344,
-      39,
+      42,
+      324,
+      42,
       0
      ],
      [
-      39,
-      372,
-      39,
+      42,
+      369,
+      42,
       13
      ]
     ]
@@ -3691,28 +5308,28 @@ const DATA = {
     "all": [
      [
       504,
-      3954,
+      3875,
       439,
       0
      ],
      [
       504,
-      3923,
-      446,
-      407
+      3876,
+      447,
+      406
      ]
     ],
     "stable": [
      [
-      411,
-      2599,
-      411,
+      414,
+      2579,
+      414,
       0
      ],
      [
-      411,
-      2720,
-      411,
+      414,
+      2717,
+      414,
       261
      ]
     ]
@@ -3873,29 +5490,29 @@ const DATA = {
     "all": [
      [
       48,
-      424,
+      366,
       46,
       0
      ],
      [
       48,
-      441,
-      43,
+      368,
+      45,
       7
      ]
     ],
     "stable": [
      [
-      39,
-      243,
-      39,
+      45,
+      282,
+      45,
       0
      ],
      [
-      39,
-      257,
-      39,
-      4
+      45,
+      304,
+      45,
+      7
      ]
     ]
    },
@@ -3903,29 +5520,29 @@ const DATA = {
     "all": [
      [
       504,
-      4494,
+      4436,
       431,
       0
      ],
      [
       504,
-      4384,
-      436,
+      4311,
+      438,
       573
      ]
     ],
     "stable": [
      [
-      396,
-      2651,
-      396,
+      402,
+      2690,
+      402,
       0
      ],
      [
-      396,
-      2734,
-      396,
-      359
+      402,
+      2781,
+      402,
+      362
      ]
     ]
    }
@@ -3933,31 +5550,35 @@ const DATA = {
  },
  "matched": [
   [
-   43,
-   68,
-   2450,
-   1928
+   44,
+   69,
+   2485,
+   1961
   ],
   [
-   431,
+   433,
    0,
-   11928,
-   12351
+   11788,
+   12265
   ],
   [
-   30,
-   -42,
-   1714,
-   1822
+   27,
+   -39,
+   1558,
+   1658
   ]
  ],
  "stableCounts": {
   "equal": 60,
-  "shorter": 108,
-  "longer": 210
+  "shorter": 106,
+  "longer": 214
  },
- "successDelta": 622,
- "failureDelta": -613,
+ "successDelta": 726,
+ "failureDelta": -673,
+ "texRetest": [
+  17,
+  18
+ ],
  "cases": {
   "B-02": [
    [
