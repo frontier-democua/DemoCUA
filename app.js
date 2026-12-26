@@ -6,7 +6,9 @@ const fmt=n=>n.toLocaleString('en-US')
 const sum=a=>a.reduce((x,y)=>x+y,0)
 const sign=n=>n>0?'+':''
 const icon=k=>`<svg aria-hidden="true"><use href="#${k}"/></svg>`
-const photo=(file,alt)=>`<button class="photo" aria-label="放大查看，${alt}"><img src="${new URL(file,mediaRoot).href}" alt="${alt}"><span>${icon('expand')}</span></button>`
+const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const siteImage=(file,alt)=>`<img src="${new URL(file,mediaRoot).href}" alt="${escapeText(alt)}">`
+const photo=(file,alt)=>`<button class="photo" aria-label="放大查看，${escapeText(alt)}">${siteImage(file,alt)}<span>${icon('expand')}</span></button>`
 const source=(url,title)=>`<a href="${url}" rel="noreferrer" target="_blank">${title}</a>`
 function tabs(id,labels,current,change){
  const box=$(id)
@@ -18,6 +20,21 @@ function tabs(id,labels,current,change){
  change(current)
 }
 const nav=$('nav'),menu=document.querySelector('.hamburger')
+const zoomArea=$('zoomArea'),zoomPhoto=zoomArea.querySelector('img'),zoomToggle=$('zoomToggle')
+function resizePhoto(full,x=.5,y=.5){
+ zoomArea.classList.toggle('full-size',full)
+ zoomToggle.textContent=full?'适应屏幕':'原始尺寸'
+ zoomToggle.setAttribute('aria-pressed',String(full))
+ if(full){
+  zoomArea.scrollLeft=x*zoomPhoto.clientWidth-zoomArea.clientWidth/2
+  zoomArea.scrollTop=y*zoomPhoto.clientHeight-zoomArea.clientHeight/2
+ }
+}
+zoomToggle.onclick=()=>resizePhoto(!zoomArea.classList.contains('full-size'))
+zoomPhoto.onclick=e=>{
+ const rect=zoomPhoto.getBoundingClientRect()
+ resizePhoto(!zoomArea.classList.contains('full-size'),(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height)
+}
 function toggle(v){nav.classList.toggle('open',v);menu.setAttribute('aria-expanded',v);menu.innerHTML=icon(v?'close':'menu')}
 menu.onclick=()=>toggle(!nav.classList.contains('open'))
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)})
@@ -27,6 +44,7 @@ document.addEventListener('click',e=>{
  if(img){
   const box=$('lightbox'),target=box.querySelector('img')
   target.src=img.src;target.alt=img.alt;box.querySelector('p').textContent=img.alt
+  resizePhoto(false)
   box.showModal()
  }
 })
@@ -39,7 +57,13 @@ all('dialog').forEach(d=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()
  })
 })
-all('.note-open').forEach(b=>b.onclick=()=>$('notes').showModal())
+all('.note-open').forEach(b=>b.onclick=()=>{
+ const notes=$('notes'), panel=$(b.dataset.note || 'notesMain')
+ for(const item of notes.querySelectorAll(':scope > section')) item.hidden=item!==panel
+ notes.setAttribute('aria-labelledby',panel.querySelector('h2').id)
+ notes.showModal()
+ notes.scrollTop=0
+})
 const links=all('#nav a'),scrollbar=document.querySelector('.scroll')
 const benchLinks=all('.benchlinks a'),benchBar=document.querySelector('.benchbar')
 function locationUpdate(){
@@ -50,7 +74,8 @@ function locationUpdate(){
   if(a===active)a.setAttribute('aria-current','location')
   else a.removeAttribute('aria-current')
  })
- const currentBench=$('hybio').getBoundingClientRect().top<=benchBar.getBoundingClientRect().bottom+1?'#hybio':'#scienceboard'
+ const edge=benchBar.getBoundingClientRect().bottom+3
+ const currentBench=benchLinks.filter(a=>$(a.hash.slice(1)).getBoundingClientRect().top<=edge).at(-1)?.hash||'#scienceboard'
  for(const a of benchLinks){
   if(a.hash===currentBench)a.setAttribute('aria-current','location')
   else a.removeAttribute('aria-current')
@@ -61,19 +86,18 @@ addEventListener('scroll',locationUpdate,{passive:true})
 addEventListener('load',locationUpdate)
 addEventListener('resize',locationUpdate)
 
-// The request and the returned passage travel in opposite directions.
-// The last path is software feedback to the agent, not an update to the index.
+// Each step lights up the request, the response or the action it describes.
 const architectureSteps=[
- {label:'建库',nodes:['source','cards','library'],edges:['process','publish'],
-  detail:'Demo Forge 将 <strong>KAlgebra 手册与源码</strong>切成带出处的卡片。建库后，智能体可以分别查阅操作说明和实现细节。'},
- {label:'提问',nodes:['agent','library'],edges:['recall:0'],
-  detail:'HY4 要删除变量 euler。任务开始时，手册提示<strong>双击数值可以编辑</strong>，但没有说明如何删除。智能体用 Recall 继续追问。'},
- {label:'取证',nodes:['library','agent'],edges:['recall:1'],
-  detail:'Viewer 在 KAlgebra 资料库里找到了编辑窗口的源码。第二条结果出现了 <strong>Remove Variable</strong>，说明删除按钮就在编辑窗口里。'},
- {label:'操作',nodes:['agent','desktop'],edges:['desktop:0'],
-  detail:'把两条线索放在一起，智能体先<strong>双击 euler 的数值</strong>，再点击编辑窗口左下角的删除按钮。'},
- {label:'验证',nodes:['desktop','agent'],edges:['desktop:1'],
-  detail:'智能体再次查看变量列表，确认 <strong>euler 已消失，e 仍保留</strong>。这次运行在第 4 回合完成，并通过了任务检查。'}
+ {label:'建库',nodes:['forge','library'],edges:['publish'],
+  detail:'Demo Forge 将 <strong>KAlgebra 手册与源码</strong>整理成知识卡片，存入 Demo Library。每张卡片都能追溯到对应的手册章节或源文件。'},
+ {label:'提问',nodes:['harness','agent','viewer','library'],edges:['query','search'],
+  detail:'手册说明了如何<strong>双击变量值进入编辑窗口</strong>，却没提到删除按钮。HY4 继续向 Demo Viewer 查询如何删除变量。'},
+ {label:'查阅',nodes:['library','viewer','harness','agent'],edges:['matches','evidence'],
+  detail:'Demo Viewer 返回的第 2 条结果指向 <strong>varedit.cpp</strong>。源码显示，<strong>Remove Variable</strong> 按钮就在手册提到的编辑窗口里。'},
+ {label:'操作',nodes:['harness','agent','desktop'],edges:['act'],
+  detail:'HY4 先在变量列表中<strong>双击 euler 的数值</strong>，再点击编辑窗口左下角的 <strong>Remove Variable</strong> 按钮。'},
+ {label:'验证',nodes:['harness','desktop','agent'],edges:['feedback'],
+  detail:'HY4 再次查看变量列表，确认 <strong>euler</strong> 已删除，<strong>e</strong> 仍在。首轮运行中，HY4 用 4 个回合完成了任务。'}
 ]
 const sysBox=$('systemMap'),sysPlay=$('sysPlay'),sysSteps=$('sysSteps')
 let sysIndex=0,sysTimer=null
@@ -84,10 +108,7 @@ function showArchitecture(i){
  const step=architectureSteps[i]
  stepButtons.forEach((b,k)=>b.setAttribute('aria-pressed',i===k))
  all('#systemMap [data-node]').forEach(n=>n.classList.toggle('is-lit',step.nodes.includes(n.dataset.node)))
- all('#systemMap [data-edge]').forEach(line=>{
-  const key=line.dataset.edge
-  Array.from(line.children).forEach((wire,j)=>wire.classList.toggle('is-lit',step.edges.includes(key)||step.edges.includes(key+':'+j)))
- })
+ all('#systemMap [data-edge]').forEach(wire=>wire.classList.toggle('is-lit',step.edges.includes(wire.dataset.edge)))
  $('sysDetail').innerHTML=step.detail
 }
 function setArchitecturePlay(running){
@@ -125,6 +146,11 @@ document.addEventListener('click',e=>{
 
 
 tabs('covTabs',['核心覆盖率','累计资料'],0,k=>{
+ $('coverageHeading').textContent=k?'累计收录资料数':'核心资料覆盖率'
+ const multiple=rows=>(rows.at(-1)[0]/rows[0][0]).toFixed(1)
+ $('coverageNote').textContent=k
+  ?`三轮扩充后，生物医学和地球科学的资料量分别达到首轮的 ${multiple(DATA.coverage.biomed)} 倍和 ${multiple(DATA.coverage.geoscience)} 倍。`
+  :'对每套核心资料，先计算已收录章节的比例，再对所有资料取平均。'
  const hi=k?8000:100
  const value=n=>k?fmt(n):n.toFixed(2)+'%'
  const pt=(n,i)=>[58+i*143,225-n/hi*196]
@@ -144,65 +170,240 @@ tabs('covTabs',['核心覆盖率','累计资料'],0,k=>{
  })
  $('coverage').innerHTML=svg+'</svg>'
 })
-const shots=[
- [[6,'知识卡片','C 把目标移到画面中心，G 才会飞向目标。'],[7,'原文','在 Celestia 快捷键表中核对 Center 和 Goto。']],
- [[2,'搜索','输入 lighting soft，第二条结果指向光照命令说明。'],[3,'知识卡片','soft 和 flat 都只用环境光，区别在于是否保留阴影。'],[4,'原文','对照手册中的光照示意图，观察方块下方的阴影。'],[5,'配图','RCSB PDB 的图 7 用颜色表示不同位置的预测置信度。'],[1,'概览','按软件独立建库，Viewer 展示文档、章节与知识卡片。']],
- [[9,'采样地图','美国 EPA 南加州湾采样图中，绿色圆点越大，监测项目越多。'],[8,'搜索','查询 v.db.addcolumn，核对给属性表添加字段的命令和示例。']],
- [[11,'图文示例','红色直线与蓝色抛物线在 (1, 1) 相切。'],[10,'矩阵运算','按行输入矩阵，核对二阶行列式的计算结果。']],
- [[12,'知识卡片','IsConnected.image 给出了连续映射保留连通性的条件。'],[13,'原文','对照 mathlib 源码，检查原集合连通、函数在该集合上连续两个前提。']],
- [[14,'知识卡片','在表格中横跨两列并居中，核对 multicolumn 的前两个参数。'],[15,'原文','在示例里找到跨列标题的位置，替换文字时保留列数和对齐方式。']]
-]
-const colors=['#5392f9','#7e79ef','#009fa2','#6d9fff','#3959e8','#7480ce']
-tabs('libraries',DATA.library.map(([name,n,c],i)=>`<span>${name}</span><span>${fmt(n)}</span><span><i style="--w:${c/73703*100}%;--c:${colors[i]}"></i>${fmt(c)}</span>`),2,i=>{
- const [name,,,scope]=DATA.library[i]
- $('scope').textContent=name+' · '+scope
- $('viewName').textContent=name
- tabs('viewTabs',shots[i].map(s=>s[1]),0,k=>{
-  const [n,title,caption]=shots[i][k]
-  $('viewImage').innerHTML=photo('viewer'+n+'.png',name+' · Viewer 演示 · '+title)
-  $('viewText').textContent=caption
+// Both libraries share the same reader. Each library keeps its own selection.
+const {counts:catalogTotals,collections,cases:libraryCases,labels:stageLabels}=DATA.catalog
+const [softwareLibrary,biomedLibrary]=collections
+const libraryDate=c=>c.release
+const libraryStates=[{current:'celestia',stage:0},{current:'single-cell-spatial-omics',stage:0}]
+const maxCards=Math.max(...libraryCases.map(c=>c.searchable_cards))
+const uniqueCount=fmt(catalogTotals.distinct_card_ids)
+$('uniqueCards').textContent=$('libraryUnique').textContent=uniqueCount
+$('uniqueCards').parentElement.title=`ScienceBoard 有 ${fmt(softwareLibrary.distinct_card_ids)} 张，HyBioBench 有 ${fmt(biomedLibrary.distinct_card_ids)} 张。相同编号只计一次。`
+$('libraryNote').textContent=`ScienceBoard 资料库（${libraryDate(softwareLibrary)}）收录 ${fmt(softwareLibrary.distinct_card_ids)} 张知识卡片，HyBioBench 资料库（${libraryDate(biomedLibrary)}）收录 ${fmt(biomedLibrary.distinct_card_ids)} 张。资料数按子库累计，卡片按编号去重后共 ${uniqueCount} 张，不含开发集。`
+
+// Keep excerpts literal. Visual highlighting never changes the copied text.
+const inlineTerms=s=>escapeText(s).replace(/\x60([^\x60]+)\x60/g,'<code>$1</code>')
+function annotated(text,mark){
+ const at=mark?text.indexOf(mark):-1
+ if(at<0)return escapeText(text)
+ return escapeText(text.slice(0,at))+'<mark>'+escapeText(mark)+'</mark>'+escapeText(text.slice(at+mark.length))
+}
+function readingBlock(block,figures=[]){
+ const {type,rows,mark}=block
+ switch(type){
+  case 'code':
+   return `<div class="reading-code"><div><strong>${escapeText(block.label)}</strong>
+    <button type="button" data-copy aria-label="复制${escapeText(block.label)}">${icon('copy')}<span aria-live="polite">复制</span></button></div>
+    <pre><code>${annotated(block.text,mark)}</code></pre></div>`
+  case 'source_fields':
+  case 'fields':{
+   const style=type==='source_fields'?'original':block.style
+   const fields=rows.map(([label,value],i)=>{
+    const key=style==='keys'?`<kbd>${escapeText(label)}</kbd>`:escapeText(label)
+    const img=figures[i]
+    return `<div><dt>${img?siteImage(img.file,img.alt_zh):''}${key}</dt><dd>${annotated(value,mark)}</dd></div>`
+   })
+   return `<dl class="reading-fields fields-${style}${figures.length?' with-symbols':''}">${fields.join('')}</dl>`
+  }
+  case 'matrix':
+   return `<div class="reading-equation" aria-label="二阶行列式"><span class="reading-matrix">${rows.flat().map(n=>`<span>${escapeText(n)}</span>`).join('')}</span><span>= ${escapeText(block.expression)}</span></div>`
+  case 'tabular':
+   return `<div class="reading-sample"><table lang="en" aria-label="Name 跨列居中的排版效果"><thead><tr>${block.headers.map((v,i)=>`<th${i===1?' colspan="2"':''}>${escapeText(v)}</th>`).join('')}</tr></thead><tbody><tr>${block.values.map(v=>`<td>${escapeText(v)}</td>`).join('')}</tr></tbody></table></div>`
+  case 'amounts':
+   return `<div class="reading-amounts">${rows.map(([when,amount])=>`<div><span>${escapeText(when)}</span><i aria-hidden="true"><i style="width:${100*amount/rows[0][1]}%"></i></i><b>${amount} mg</b></div>`).join('')}</div>`
+  case 'quote':
+   return `<blockquote lang="en">${annotated(block.text,mark)}</blockquote>`
+  default: throw new Error('Unsupported card block '+type)
+ }
+}
+function knowledgeCard({card,source:ref}){
+ const blocks=card.blocks.map(b=>readingBlock(b,b.type==='fields'?ref.figures:undefined))
+ return `<p class="reading-lead">${inlineTerms(card.lead_zh)}</p><div class="reading-stack">${blocks.join('')}</div>`
+}
+function originalSource(ref){
+ const blocks=ref.blocks.map((block,i)=>{
+  const fig=ref.figures?.[i],body=readingBlock(block)
+  return fig?`<div class="illustrated-source">${siteImage(fig.file,fig.alt_zh)}${body}</div>`:body
+ })
+ const url=ref.display_url||ref.related_code_url
+ const label=ref.kind==='runtime_example'?'相关源码':ref.kind==='source_code'?'查看源码':'查看原文'
+ const position=ref.section+(ref.section.includes(ref.location_zh)?'':' · '+ref.location_zh)
+ const link=url?.startsWith('https://')?source(escapeText(url),label+' ↗'):''
+ return `<div class="reading-stack" lang="en">${blocks.join('')}</div>
+  <p class="interpretation"><b>解读</b>${escapeText(ref.interpretation_zh)}</p>
+  <div id="viewSource">${icon('document')}<div><strong>${escapeText(ref.work)}</strong><span>${escapeText(position)}</span></div>${link}</div>`
+}
+const copyTimers=new WeakMap()
+$('reading').addEventListener('click',async e=>{
+ const btn=e.target.closest('[data-copy]')
+ if(!btn)return
+ const code=btn.closest('.reading-code').querySelector('code')
+ let ok=false
+ try{
+  await navigator.clipboard.writeText(code.textContent)
+  ok=true
+ }catch{
+  if(!code.isConnected)return
+  const selection=window.getSelection(),range=document.createRange()
+  range.selectNodeContents(code)
+  selection.removeAllRanges()
+  selection.addRange(range)
+  try{ok=document.execCommand('copy')}catch{}
+  if(ok)selection.removeAllRanges()
+ }
+ if(!btn.isConnected)return
+ const status=btn.querySelector('span')
+ clearTimeout(copyTimers.get(btn))
+ btn.querySelector('use').setAttribute('href',ok?'#done':'#copy')
+ status.textContent=ok?'已复制':'已选中，请复制'
+ copyTimers.set(btn,setTimeout(()=>{
+  status.textContent='复制'
+  btn.querySelector('use').setAttribute('href','#copy')
+ },2000))
+})
+
+// Each set of three Demo Viewer screenshots records one example search.
+const viewerDetails=$('viewerDetails')
+let viewerEntry
+$('cardCitation').onclick=()=>{
+ const tab=$('viewTabs').children[1]
+ tab.click()
+ tab.focus({preventScroll:true})
+ const reader=$('caseReader')
+ if(reader.getBoundingClientRect().top<parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header')))
+  reader.scrollIntoView({block:'start',behavior:'instant'})
+}
+function resetViewer(entry){
+ viewerEntry=entry
+ viewerDetails.open=false
+ $('viewImage').replaceChildren()
+ $('viewerTabs').replaceChildren()
+ $('viewerCaption').textContent=''
+ $('viewerNote').textContent=''
+}
+viewerDetails.addEventListener('toggle',()=>{
+ if(!viewerDetails.open||!viewerEntry||$('viewImage').firstChild)return
+ const {viewer,label_zh,question_zh}=viewerEntry
+ const {steps,search,sameCard}=viewer
+ const note=$('viewerNote')
+ note.classList.toggle('other-excerpt',!sameCard)
+ note.textContent=(sameCard?'':'截图展示了同一文档的另一张卡片。本例的引文见「原文与出处」。')+
+  (question_zh===viewer.question_zh?'':'截图中的提问为「'+viewer.question_zh+'」')
+ note.hidden=!note.textContent
+ tabs('viewerTabs',steps.map(item=>escapeText(item.label_zh)),0,k=>{
+  const step=steps[k]
+  $('viewerCaption').textContent=step.caption_zh
+  $('viewImage').innerHTML=photo(step.file,`Demo Viewer · ${label_zh} · ${step.label_zh} · ${search.query}`)
  })
 })
+function renderLibrary(group){
+ const lib=collections[group],state=libraryStates[group]
+ const rows=libraryCases.filter(c=>c.collection===lib.name)
+ const countBlock=(n,label)=>`<span><strong>${fmt(n)}</strong>${label}</span>`
+ $('libraryKind').textContent=group?'研究方向':'软件'
+ $('collectionStats').innerHTML=countBlock(rows.length,group?'个生物医学方向':'款科学软件')+
+  countBlock(lib.documents,'份资料')+countBlock(lib.distinct_card_ids,'张可检索卡片')
+ $('scope').textContent=group?'各方向可以共享同一张卡片。表中按方向统计，合计时相同编号只计一次。':'每款软件独立建库，保留对应版本的操作说明、参数定义和原文出处。'
+ const labels=rows.map(c=>`<span>${escapeText(c.label_zh)}</span><span>${fmt(c.documents)}</span><span><i aria-hidden="true" style="--w:${100*c.searchable_cards/maxCards}%"></i>${fmt(c.searchable_cards)}</span>`)
+ tabs('libraries',labels,rows.findIndex(r=>r.id===state.current),i=>{
+  const entry=rows[i]
+  if(state.current!==entry.id)state.stage=0
+  state.current=entry.id
+  $('viewName').innerHTML=icon('book')+escapeText(entry.label_zh)
+  $('viewQuestion').textContent=entry.question_zh
+  $('relatedTrace').hidden=entry.id!=='celestia'
+  $('cardCitation').querySelector('span').textContent=entry.source.label_zh
+  $('cardCitation').querySelector('b').textContent=entry.source.kind==='runtime_example'?'查看实测 →':'核对原文 →'
+  resetViewer(entry)
+  tabs('viewTabs',stageLabels,state.stage,k=>{
+   state.stage=k
+   $('cardCitation').hidden=k!==0
+   $('reading').setAttribute('aria-label',entry.label_zh+' · '+stageLabels[k])
+   $('reading').innerHTML=k===0?knowledgeCard(entry):originalSource(entry.source)
+  })
+ })
+}
+tabs('libraryTabs',collections.map(lib=>`<b>${escapeText(lib.name)}</b>`),0,renderLibrary)
+$('libraries').addEventListener('click',event=>{
+ if(!event.target.closest('button')||!matchMedia('(max-width:960px)').matches)return
+ const reader=$('caseReader'),rect=reader.getBoundingClientRect()
+ if(rect.bottom>innerHeight||rect.top<0)reader.scrollIntoView({block:'nearest',behavior:'instant'})
+})
+
+
 const methods=['关键词检索','关键词 ＋ 常见问法','混合检索 ＋ Qwen 精排','上下文混合检索 ＋ 多模型精排']
+const methodLabels=['关键词检索','扩展问法','Qwen 精排','多模型精排']
+const domainLabels=['全部','生物医学','地球科学']
+const domainNames=['两个领域','生物医学','地球科学']
+const domainKeys=['ALL','biomed','geoscience']
+const hasDomain=(id,domain)=>!domain||id.startsWith(domain===1?'q':'g')
 let methodIndex=3
+function comparisonChart(title,base,selected,total,method,unit){
+ const percent=n=>Number((100*n/total).toFixed(1))+'%'
+ const line=(n,i)=>`<div class="comparison-row"><span>${methodLabels[i]}</span><i><i style="--size:${n*100/total}%"></i></i><b>${percent(n)}</b></div>`
+ const change=Number((100*(selected-base)/total).toFixed(1))
+ const caption=method?`${base} / ${total} → ${selected} / ${total} ${unit}`:`${base} / ${total} ${unit}`
+ return `<div class="retrieval-plot"><div class="subhead"><h3>${title}</h3><strong>${method?sign(change)+change+' pp':'基准'}</strong></div>${line(base,0)}${method?line(selected,method):''}<p>${caption}</p></div>`
+}
+function updateMetricTable(domain,m){
+ const rows=DATA.metrics[domainKeys[domain]],total=domain?300:600
+ const cells=['方法','Recall@5','Precision@5','NDCG@5']
+ $('metrics').innerHTML=`<div class="metric cap">${cells.map(label=>'<span>'+label+'</span>').join('')}</div>`+rows.map((r,i)=>`<div class="metric${m===i?' current':''}"><b>${methods[i]}</b>${r.slice(0,3).map((v,j)=>`<div><span class="micro">${cells[j+1]}</span><i style="--w:${j===2?v*100:v}%"></i>${j===2?v.toFixed(4):v.toFixed(2)+'%'}</div>`).join('')}</div>`).join('')
+ const gain=sum(rows[m][3])-sum(rows[0][3])
+ const note=m?`${methods[m]}比关键词检索净增 ${gain} 次命中`:`关键词检索共命中 ${sum(rows[0][3])} 次`
+ $('metricNote').textContent=`${domainNames[domain]}共 ${total} 次查询，${note}。三项指标依次衡量答案召回率、有用片段占比和排序质量。`
+}
 function paired(domain){
- tabs('pairTabs',['关键词','加常见问法','混合 + Qwen','多模型精排'],methodIndex,m=>{
+ tabs('pairTabs',methodLabels,methodIndex,m=>{
   methodIndex=m
+  updateMetricTable(domain,m)
   const names={q:'生物医学',g:'地球科学'}
-  const ids=Object.keys(DATA.paired).filter(id=>!domain||id.startsWith(domain===1?'q':'g'))
+  const ids=Object.keys(DATA.paired).filter(id=>hasDomain(id,domain))
   const hits=(id,method)=>DATA.paired[id][method].replace(/0/g,'').length
   const counts=[0,1,2,3].map(n=>ids.filter(id=>hits(id,m)===n).length)
-  const totals=[0,3].map(method=>ids.filter(id=>hits(id,method)===3).length)
-  $('pairStats').innerHTML=`<div><strong>${counts[3]}</strong> / ${ids.length} 题</div><b>三种问法全部命中</b><p>从关键词检索到多模型精排，三种问法全命中的比例从 ${100*totals[0]/ids.length}% 升至 ${100*totals[1]/ids.length}%。每个圆点代表一道题，颜色表示命中次数。</p>`
+  const baseline=ids.filter(id=>hits(id,0)===3).length
+  const ratio=n=>Number((n*100/ids.length).toFixed(1))+'%'
+  const ranks=DATA.metrics[domainKeys[domain]]
+  $('retrievalSummary').innerHTML=comparisonChart('首条结果即可作答',ranks[0][3][0],ranks[m][3][0],ids.length*3,m,'次')+
+    comparisonChart('三种问法均命中',baseline,counts[3],ids.length,m,'题')
+  const comparison=m?`比关键词检索多 ${counts[3]-baseline} 题。`:''
+  $('pairStats').innerHTML=`<div><strong>${counts[3]}</strong> / ${ids.length} 题</div><b>${ratio(counts[3])} 的题目三种问法均命中</b><p>${domainNames[domain]} · ${methodLabels[m]}。${comparison}每个圆点代表一道题，颜色表示命中次数。</p>`
+
   $('pairLegend').innerHTML=[3,2,1,0].map(n=>`<span class="hit${n}">命中 ${n} 次 · ${counts[n]} 题</span>`).join('')
   // Compare exactly the same questions and phrasings in the current domain.
   const partial=ids.filter(id=>[1,2].includes(hits(id,0)))
   const full=partial.filter(id=>hits(id,m)===3).length
-  const later=ids.flatMap(id=>[...DATA.paired[id][0]].flatMap((rank,i)=>
-   Number(rank)>1?[Number(DATA.paired[id][m][i])]:[]))
-  const first=later.filter(r=>r===1).length
+  const queryRanks=ids.flatMap(id=>[...DATA.paired[id][0]].map((rank,i)=>
+   [Number(rank),Number(DATA.paired[id][m][i])]))
+  const missed=queryRanks.filter(([rank])=>!rank)
+  const recovered=missed.filter(([,rank])=>rank>0)
+  const later=queryRanks.filter(([rank])=>rank>1)
+  const first=rows=>rows.filter(([,rank])=>rank===1).length
+  const strategy=['关键词检索','扩展问法','混合检索与 Qwen 精排','多模型精排'][m]
+  $('retrieval-analysis').textContent=m?`${strategy}改进了哪些查询？`:'关键词检索能直接回答多少问题？'
   const report=m===0?[
-   ['不同问法揭示了检索的改进空间。',`${partial.length} 题能通过部分问法找到答案。补充同义表达，有机会让这些资料被更多问法命中。`],
-   ['把答案排得更靠前。',`有 ${later.length} 次查询要读到第 2 至 5 条才看到直接答案。点选混合检索或多模型精排，可以对比这些答案的新位置。`]
+   ['直接定位原文。',`在 ${queryRanks.length} 次查询中，关键词检索有 ${queryRanks.length-missed.length} 次在前五条找到直接答案，其中 ${first(queryRanks)} 次排在首位。`],
+   ['补充常见问法能扩大覆盖。',`在卡片中加入常见问法后，相同的 ${queryRanks.length} 次查询净增 ${sum(ranks[1][3])-sum(ranks[0][3])} 次命中。`]
   ]:[
-   ['换个说法也能找到。',`关键词检索时，${partial.length} 题只命中一两种问法。改用${methods[m]}后，其中 ${full} 题的三种问法全部命中。同一条知识可以匹配更多表达方式。`],
-   ['直接答案更靠前。',`关键词检索时有 ${later.length} 次查询的首个答案排在第 2 至 5 条。换用当前方案后，其中 ${first} 次排到首位，智能体可以更早看到关键步骤。`]
+   ['找到关键词遗漏的答案。',`关键词检索未命中的 ${missed.length} 次查询中，有 ${recovered.length} 次在前五条找到直接答案，其中 ${first(recovered)} 次排在首位。`],
+   ['不同问法下的检索更稳定。',`关键词检索有 ${partial.length} 道题仅命中一到两种问法。采用该方法后，其中 ${full} 道题的三种问法均命中。`],
+   ['关键原文排得更靠前。',`在关键词检索首次命中排在第 2 至 5 位的 ${later.length} 次查询中，有 ${first(later)} 次的直接答案升至首位。`]
   ]
   $('retrievalNotes').innerHTML=report.map(([claim,detail])=>`<li><b>${claim}</b>${detail}</li>`).join('')
 
   $('grids').innerHTML=Object.entries(names).map(([key,label])=>{
    const group=ids.filter(s=>s[0]===key)
    if(!group.length)return ''
-   const cells=group.map((id,j)=>`<button class="hit${hits(id,m)}" data-key="${id}" aria-label="${id}，命中 ${hits(id,m)} 次" tabindex="${j?-1:0}"></button>`).join('')
+   const cells=group.map((id,j)=>`<button class="hit${hits(id,m)}" data-key="${id}" data-question="${label} · 第 ${j+1} 题" aria-label="${label}第 ${j+1} 题，命中 ${hits(id,m)} 次" tabindex="${j?-1:0}"></button>`).join('')
    return `<div><b>${label}</b><div class="matrix">${cells}</div></div>`
   }).join('')
-  $('pairHint').textContent='选择圆点，查看三种问法各自的首次命中名次。'
+  $('pairHint').textContent='选择圆点，查看每种问法下首条直接答案的位置。'
   const show=b=>{
    const key=b.dataset.key
    all('.matrix .selected').forEach(v=>v.classList.remove('selected'))
    b.classList.add('selected')
    const rank=DATA.paired[key][m].split('').map(v=>v==='0'?'未命中':'第 '+v+' 条')
-   $('pairHint').textContent=key+' · 三种问法依次为 '+rank.join('、')
+   $('pairHint').textContent=b.dataset.question+' · 三种问法的首条命中位置依次为 '+rank.join('、')
   }
   all('.matrix button').forEach(b=>{
    b.onpointerenter=b.onfocus=b.onclick=()=>show(b)
@@ -217,28 +418,32 @@ function paired(domain){
  })
 }
 
-tabs('domains',['全部','生物医学','地球科学'],0,k=>{
- paired(k)
- const rows=Object.values(DATA.metrics)[k]
- const cells=['方法','Recall@5','Precision@5','NDCG@5']
- $('metrics').innerHTML=`<div class="metric cap">${cells.map(label=>'<span>'+label+'</span>').join('')}</div>`+rows.map((r,i)=>`<div class="metric"><b>${methods[i]}</b>${r.slice(0,3).map((v,m)=>`<div><span class="micro">${cells[m+1]}</span><i style="--w:${m===2?v*100:v}%"></i>${m===2?v.toFixed(4):v.toFixed(2)+'%'}</div>`).join('')}</div>`).join('')
- $('metricNote').textContent=`共 ${k?300:600} 次查询 · 多模型方案比关键词检索多命中 ${sum(rows[3][3])-sum(rows[0][3])} 次，首条直接命中从 ${rows[0][3][0]} 次增至 ${rows[3][3][0]} 次。三项指标依次衡量答案召回率、有用片段占比和排序质量。`
-})
-$('example').innerHTML=DATA.questions.map(([title],i)=>`<option value="${i}">${title}</option>`).join('')
+// Keep original question IDs and rankings when the visible list changes.
 $('example').onchange=()=>{
- const [,first,answer,variants]=DATA.questions[$('example').selectedIndex]
+ const [,first,answer,variants]=DATA.questions[Number($('example').value)]
  tabs('variants',variants.map(q=>q[0]),first,i=>{
   $('ranking').innerHTML=variants[i][1].map((n,k)=>`<div><span>${methods[k]}</span><div class="ranks">${[1,2,3,4,5].map(j=>`<i class="${j===n?'hit':''}">${j}</i>`).join('')}</div><b>${n?'第 '+n+' 条':'未命中'}</b></div>`).join('')
   $('answer').textContent='参考答案 · '+answer
  })
 }
-$('example').onchange()
-tabs('roadTabs',['执行结果','召回配图'],0,i=>{
+function showExamples(domain){
+ const select=$('example'),previous=select.value
+ const entries=DATA.questions.map(([title],i)=>({title,i})).filter(({i})=>hasDomain(DATA.exampleIDs[i],domain))
+ select.replaceChildren(...entries.map(({title,i})=>new Option(title,String(i))))
+ if(entries.some(({i})=>String(i)===previous))select.value=previous
+ select.onchange()
+ $('exampleCaption').textContent=`以下 ${entries.length} 道示例选自 OSWorld-Science 开发集，问题为中文转述。上方指标按所选领域的全部查询计算。`
+}
+tabs('domains',domainLabels,0,domain=>{
+ paired(domain)
+ showExamples(domain)
+})
+
+tabs('roadTabs',['执行结果','检索到的配图'],0,i=>{
  $('roadImg').innerHTML=i?photo('road-junction.jpg','Road Centerline · 路口四条中心线共用一个节点'):photo('road-junction.png','QGIS · 智能体完成后的道路图层')
 })
 
 
-// The page and CSV use the same reviewed records.
 const models=['HY4','GPT-6.1-sol','GPT-6.1-terra']
 const groups=['hy4','6.1-sol','6.1-terra']
 const apps=['Celestia','ChimeraX','GrassGIS','KAlgebra','Lean','TeXstudio']
@@ -247,7 +452,7 @@ const modelsFor=i=>[DATA.science[groups[i]],DATA.science[groups[i]+'+rag']]
 const delta=(n,d=2)=>(Math.abs(n)<1e-7?'0':sign(n)+n.toFixed(d))
 function comparison(name,pair,detail){
  const diff=pair[1]-pair[0]
- return `<div class="model-title"><b>${name}</b><span class="${diff<0?'down':'up'}">${delta(diff)} pp</span></div>${pair.map(v=>`<div class="barrow"><i class="mini-meter" style="--w:${v}%"></i><span>${v.toFixed(2)}%</span></div>`).join('')}<small>${detail}</small>`
+ return `<div class="model-title"><b>${name}</b><span class="${diff<0?'down':diff>0?'up':'flat'}">${diff===0?'0.00':delta(diff)} pp</span></div>${pair.map(v=>`<div class="barrow"><i class="mini-meter" style="--w:${v}%"></i><span>${v.toFixed(2)}%</span></div>`).join('')}<small>${detail}</small>`
 }
 function table(headers,rows){
  return `<div class="scroll-table"><table><thead><tr>${headers.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(v=>'<td>'+v+'</td>').join('')}</tr>`).join('')}</tbody></table></div>`
@@ -255,29 +460,99 @@ function table(headers,rows){
 function divergence(rows,header,precision=2){
  const max=Math.max(...rows.map(([,a,b])=>Math.abs(a-b)),.01)
  const format=x=>x.toFixed(precision)
- $('breakChart').innerHTML=`<div class="dif cap"><span>${header}</span><span>无检索</span><span>检索</span><span>变化</span></div>`+rows.map(([name,a,b])=>{
+ $('breakChart').innerHTML=`<div class="dif cap"><span>${header}</span><span>无检索</span><span>启用检索</span><span>变化</span></div>`+rows.map(([name,a,b],i)=>{
   const d=b-a,style=`--spread:${Math.abs(d)*49/max}%`
-  return `<div class="dif"><span>${name}</span><span>${format(a)}</span><span>${format(b)}</span><span class="${d<0?'down':d>0?'up':''}"><i style="${style}"></i>${delta(d,precision)}</span></div>`
+  return `<div class="dif${$('sbScope').value===apps[i]?' scoped':''}"><span>${name}</span><span>${format(a)}</span><span>${format(b)}</span><span class="${d<0?'down':d>0?'up':''}"><i style="${style}"></i>${delta(d,precision)}</span></div>`
  }).join('')
 }
-let boardView=0
-function board(){
- const figures=[0,1].map(j=>sum(models.map((_,i)=>sum(modelsFor(i)[j].All.passes))))
- const gain=figures[1]-figures[0]
- $('sbHeadline').textContent=`多通过 ${gain} 次，仅多用 9 回合`
- $('sbLead').textContent=`每组 1,512 次尝试。启用检索后通过次数从 ${fmt(figures[0])} 增至 ${fmt(figures[1])}，平均回合数从 10.64 变为 10.65。`
+// Each pair compares the same repetition with and without retrieval.
+function passColumns(rounds,n){
+ return `<div class="columns">${rounds.map((pair,k)=>`<div>${pair.map((passed,i)=>{
+  const rate=100*passed/n
+  return `<i class="${i?'blue':''}" style="height:${rate}%" title="${i?'启用检索':'无检索'} · ${passed}/${n}"><b>${rate.toFixed(1)}%</b></i>`
+ }).join('')}<span>第 ${k+1} 轮</span></div>`).join('')}</div>`
+}
+let boardView=0,boardModel=0
+const scopeSelect=$('sbScope')
+function renderScope(){
+ const app=scopeSelect.value
+ const count=modelsFor(0)[0][app].tasks
+ const overall=app==='All'
+ $('benchTitle').textContent=overall?'不同模型的通过率对比':scopeSelect.selectedOptions[0].text+' · 三种模型的通过率'
+ const protocol=`${count} 项任务，每项重复 3 轮，每个模型在每种设置下各尝试 ${count*3} 次。`
+ $('benchNote').textContent=protocol+(app==='TeXstudio'
+   ?`其中两项排版任务在修复编译环境后复测，无检索组通过 ${DATA.texRetest[0]}/18 次，检索组通过 ${DATA.texRetest[1]}/18 次。`
+   :'选择模型，查看各轮次或各软件的通过率。')
  const cards=models.map((m,i)=>{
-  const values=modelsFor(i).map(r=>r.All)
-  return comparison(m,values.map(v=>v.passRate),values.map(v=>sum(v.passes)+' / 504').join('  →  ')+' 次通过')
+  const values=modelsFor(i).map(r=>r[app])
+  const counts=values.map(v=>sum(v.passes)+'/'+(v.tasks*3)).join(' → ')
+  return comparison(m,values.map(v=>v.passRate),`<span>通过 ${counts}</span>`)
  })
- tabs('models',cards,0,i=>{
+ tabs('models',cards,boardModel,i=>{
+  boardModel=i
   $('breakTitle').textContent=models[i]
   const pair=modelsFor(i)
-  tabs('breakTabs',['通过率','平均回合数'],boardView,k=>{
+  tabs('breakTabs',['按轮次','按软件'],boardView,k=>{
    boardView=k
-   divergence(apps.map((app,j)=>[DATA.library[j][0],...pair.map(row=>k?row[app].avgSteps:row[app].passRate)]),k?'平均回合':'通过率 %')
-   $('breakNote').textContent=k?'每次尝试的平均回合数，包括失败尝试。正值代表使用更多回合。':'变化按未舍入的通过率计算，单位为百分点。各软件依次有 33、28、34、31、26、16 题，各重复三轮。'
+   if(k){
+    divergence(apps.map((key,j)=>[DATA.library[j][0],...pair.map(row=>row[key].passRate)]),'通过率（%）')
+    $('breakNote').textContent='变化为启用检索前后的通过率之差，单位为百分点（pp）。'
+    return
+   }
+   const rounds=pair[0][app].passes.map((_,j)=>pair.map(row=>row[app].passes[j]))
+   $('breakChart').innerHTML=passColumns(rounds,count)
+   const net=rounds.map(([a,b])=>b-a)
+   const scope=scopeSelect.selectedOptions[0].text
+   $('breakNote').textContent=`${scope} · 每轮 ${count} 项任务。启用检索后，三轮通过次数的变化依次为 ${net.map(v=>delta(v,0)).join('、')}。`
   })
+ })
+}
+function showTurnLedger(totals){
+ const [[,base],[n,rag,,active]]=totals
+ const other=rag-active,saved=base-other,max=Math.max(base,rag)
+ const baseBar=document.querySelector('.budgetBase'),ragBar=document.querySelector('.budgetRag')
+ $('baseTotal').textContent=baseBar.firstElementChild.textContent=fmt(base)
+ $('ragTotal').textContent=fmt(rag)
+ baseBar.style.width=100*base/max+'%'
+ ragBar.style.width=100*rag/max+'%'
+ ragBar.firstElementChild.style.width=100*other/rag+'%'
+ ragBar.firstElementChild.textContent=fmt(other)
+ ragBar.lastElementChild.textContent=fmt(active)
+ const efficiency=totals.map(([,turns,passes])=>(1000*passes/turns).toFixed(1))
+ $('turnEfficiency').textContent=`每千回合通过次数从 ${efficiency[0]} 增至 ${efficiency[1]}`
+ $('turnLedgerNote').innerHTML=`操作、等待、回答和提交等非检索回合减少了 <b>${(100*saved/base).toFixed(2)}%</b>。`
+ $('turnBalance').textContent=`主动检索用了 ${fmt(active)} 回合，其他操作少用 ${fmt(saved)} 回合，总计多用 ${fmt(rag-base)} 回合。`
+ const delivered=sum(groups.map(g=>sum(DATA.science[g+'+rag'].All.searches)))
+ $('recallAccounting').textContent=`智能体主动检索 ${fmt(active)} 次，其中 ${fmt(delivered-n)} 次获得了原文。其余请求中，10 次达到检索次数上限，1 次在最后一个回合发出。计入首次自动查询后，共有 ${fmt(delivered)} 次检索返回原文。`
+}
+function board(){
+ const totals=turnSet('All',0,false)
+ const passes=totals.map(r=>r[2])
+ const rates=totals.map(([n,,p])=>(100*p/n).toFixed(2)+'%')
+ const [hyBase,hyRag]=modelsFor(0)
+ $('sbDelta').firstChild.textContent=delta(hyRag.All.passRate-hyBase.All.passRate)
+ const gains=models.flatMap((_,i)=>{
+  const [baseline,rag]=modelsFor(i)
+  return rag.All.passes.map((n,k)=>n-baseline.All.passes[k])
+ })
+ $('sbHeadline').innerHTML=gains.every(n=>n>0)
+  ?`${gains.length} 组对照中，<span>任务通过率均有提升</span>`:'三种模型的任务通过率'
+ const byRound=gains.every(n=>n>0)?`，启用检索后每组多通过 ${Math.min(...gains)} 至 ${Math.max(...gains)} 项任务`:''
+ $('sbLead').innerHTML=`三种模型各评测三轮${byRound}。两种设置各 ${fmt(totals[0][0])} 次尝试，整体通过率从 <b>${rates[0]} 提升至 ${rates[1]}</b>，合计多通过 ${passes[1]-passes[0]} 次。`
+ showTurnLedger(totals)
+ apps.forEach((app,j)=>scopeSelect.add(new Option(DATA.library[j][0],app)))
+ scopeSelect.onchange=()=>{
+  renderScope()
+  if(scopeSelect.value==='TeXstudio')history.replaceState(null,'','#texstudio')
+  else if(location.hash==='#texstudio')history.replaceState(null,'','#scienceboard')
+ }
+ const readScope=()=>{
+  scopeSelect.value=location.hash==='#texstudio'?'TeXstudio':'All'
+  renderScope()
+ }
+ readScope()
+ addEventListener('hashchange',()=>{
+  if(['#texstudio','#results','#scienceboard'].includes(location.hash))readScope()
  })
  const rows=models.flatMap((name,i)=>modelsFor(i).map((r,j)=>{
   const label=name+' · '+(j?'启用检索':'无检索')
@@ -285,9 +560,10 @@ function board(){
   return {label,r,total:[label,...r.All.passes,count,r.All.passRate.toFixed(2)+'%']}
  }))
  const [improved,flat,worse]=DATA.matched
- $('raw').innerHTML=`<p>按模型和题目归并，${improved[0]} 个组合共多通过 ${improved[1]} 次，${worse[0]} 个组合共少通过 ${-worse[1]} 次，另有 ${flat[0]} 个组合持平。</p>`+table(['模型与设置','第 1 轮','第 2 轮','第 3 轮','通过 / 504','通过率'],rows.map(r=>r.total))+
- table(['分软件通过率（%）',...DATA.library.map(d=>d[0]),'总体'],rows.map(({label,r})=>[label,...[...apps,'All'].map(a=>r[a].passRate.toFixed(2))]))
- $('turnLedgerNote').innerHTML=`操作、等待、回答和提交等非检索回合减少了 <b>15.25%</b>。未通过的轨迹少用了 ${-DATA.failureDelta} 回合，通过的轨迹多用了 ${DATA.successDelta} 回合。`
+ const byApp=(title,key)=>table([title,...DATA.library.map(d=>d[0]),'总体'],rows.map(({label,r})=>[label,...[...apps,'All'].map(a=>r[a][key].toFixed(2))]))
+ $('raw').innerHTML=`<p>逐一比较同一模型在同一任务上的三轮表现，${improved[0]} 个组合的通过次数增加（合计增加 ${improved[1]} 次），${worse[0]} 个组合的通过次数减少（合计减少 ${-worse[1]} 次），${flat[0]} 个组合持平。</p>`+table(['模型与设置','第 1 轮','第 2 轮','第 3 轮','通过 / 504','通过率'],rows.map(r=>r.total))+
+ byApp('各软件通过率（%）','passRate')
+ $('sbTurnsByApp').innerHTML=byApp('各软件平均回合数','avgSteps')
 }
 
 // Aligned bars always use a zero baseline and the same scale for both conditions.
@@ -310,135 +586,189 @@ function showTurns(){
  const all=get('All'),n=all[0][0]
  const values=apps.map((key,j)=>{
   const [a,b]=get(key)
-  return [DATA.library[j][0],a[1]/a[0],b[1]/b[0],a[0],b[2]-a[2]]
+  return [DATA.library[j][0],a[1]/a[0],b[1]/b[0],a[0]]
  }).sort((a,b)=>a[2]-a[1]-b[2]+b[1])
  const max=Math.ceil(Math.max(...values.flatMap(r=>r.slice(1,3)))/5)*5
  const scale=`<div class="scale"><span>应用</span><span><i>0</i><i>${max/2}</i><i>${max} 回合</i></span><span>变化</span></div>`
- $('turnBars').innerHTML=scale+values.map(([name,a,b,count,d])=>cluster(name,a,b,max,`<small>${stableOnly?count+' 次 / 组':d?'通过 '+delta(d,0)+' 次':'通过次数持平'}</small>`)).join('')
+ $('turnBars').innerHTML=scale+values.map(([name,a,b,count])=>cluster(name,a,b,max,`<small>每组 ${count} 次</small>`)).join('')
  const [a,b]=all.map(r=>r[1]/n)
- const base=get('KAlgebra'),lean=get('Lean')
- const title=`${selectedModel?models[selectedModel-1]:'三个模型合计'} · 每组 ${fmt(n)} 次 · 平均回合数 ${a.toFixed(2)} → ${b.toFixed(2)}`
- const savings=([x,y])=>x[1]-y[1]
- const drop=pair=>(100*savings(pair)/pair[0][1]).toFixed(1)+'%'
- const combined=appsToSum=>sum(appsToSum.map(app=>get(app)[1][2]-get(app)[0][2]))
- let findings
- if(stableOnly){
-  findings=[
-   ['同样三轮全过，数学任务需要的步骤更少。',`在入选的 ${n/3} 个组合中，Lean 和 KAlgebra 的平均回合数分别减少 ${drop(lean)} 和 ${drop(base)}。两组都完成了任务，可以直接比较解题路径的长度。`],
-   ['已掌握的操作也能进一步精简。',[
-    '例如删除变量，6.1-sol 与 6.1-terra 原本就能三轮全过。查到编辑窗口的入口后，两个模型每轮都只需 4 回合。',
-    '以 Lean 的 C-02 为例，两组均三轮全过，HY4 的总回合数从 67 降至 13。',
-    '6.1-sol 在删除变量一题中，两组均三轮全过，平均每轮从 12 回合缩短至 4 回合。',
-    '6.1-terra 在删除变量一题中，两组均三轮全过，平均每轮从 21.67 回合缩短至 4 回合。'
-   ][selectedModel]]
-  ]
- }else if(selectedModel){
-  const [focus,detail]=[
-   ['用示例确定输入方式。','HY4 从球面示例中识别出 KAlgebra 支持隐式方程，直接输入斜柱面方程，省去了拆成两个函数再分别绘制的步骤。'],
-   ['把自然语言映射到软件预设。','6.1-sol 从手册查到 soft 对应带阴影的环境光，可以直接应用预设，省去逐项调整光照参数的操作。ChimeraX 的 84 次尝试均通过。'],
-   ['明确操作入口，缩短执行路径。',`KAlgebra 把删除按钮放在变量编辑框里。启用检索后，6.1-terra 完成删除操作的平均回合数从 21.67 降至 4。该软件的整体平均回合数减少了 ${drop(base)}。`]
-  ][selectedModel-1]
-  findings=[
-   [focus,detail],
-   ['检索还能补充专业软件的操作细节。',`在 Celestia 和 ChimeraX 上，${models[selectedModel-1]} 合计多通过 ${combined(['Celestia','ChimeraX'])} 次。天体名称的写法和光照预设的区别，都可以直接查阅软件文档。`]
-  ]
- }else{
-  const nonSearch=all[0][1]-all[1][1]+all[1][3]
-  findings=[
-   ['每千回合能完成更多任务。',`三个模型合计用 ${fmt(all[1][3])} 个回合主动查资料，其他回合减少了 ${fmt(nonSearch)} 个。每千回合的通过次数从 ${(1000*all[0][2]/all[0][1]).toFixed(1)} 增至 ${(1000*all[1][2]/all[1][1]).toFixed(1)}。`],
-   ['数学任务上的路径缩短最明显。',`把主动检索也计入总回合后，三个模型在 KAlgebra 和 Lean 上的解题路径都缩短了。两款软件的平均回合数分别下降 ${drop(base)} 和 ${drop(lean)}。`]
-  ]
- }
-
- $('turnStory').innerHTML=`<h3>${title}</h3><ul class="brief-list">${findings.map(([head,copy])=>`<li><b>${head}</b>${copy}</li>`).join('')}</ul>`
-
- $('sbSample').textContent=stableOnly?'按模型和题目配对，只保留两组各三轮均通过的组合。':'统计范围为全部尝试，平均回合数包含主动检索。'
+ $('turnStory').textContent=`${selectedModel?models[selectedModel-1]:'三种模型合计'} · 每组 ${fmt(n)} 次尝试 · 平均回合数 ${a.toFixed(2)} → ${b.toFixed(2)}`
+ $('sbSample').textContent=stableOnly?'仅比较同一模型在两种设置下共六次尝试均通过的任务。':'图中按每次尝试的平均回合数变化排序，包含主动检索。'
 }
-tabs('sampleTabs',['全部尝试','两组都三轮全过'],0,i=>{stableOnly=!!i;showTurns()})
+tabs('sampleTabs',['全部尝试','两组三轮均通过'],0,i=>{stableOnly=!!i;showTurns()})
 tabs('turnModelTabs',['全部模型',models[0],...groups.slice(1)],0,i=>{selectedModel=i;showTurns()})
 board()
-// HyBioBench uses the complete core set for every comparison and export.
-function solSummary(r){
+// Keep each model's run data and evidence together. A model without a
+// reviewed trace must not inherit another model's case scores or links.
+const bioModels=[
+ {name:'6.1-sol',runs:DATA.bio,cases:DATA.caseScores,analysis:'solFindings',question:'· 检索如何帮助验证方案？'},
+ {name:'6.1-terra',runs:DATA.bioTerra,cases:DATA.terraScores,analysis:'terraFindings',question:'· 检索如何帮助模型选择方法？'},
+ {name:'6.2-sol',runs:DATA.bioSol62,cases:{},analysis:'sol62Findings',question:'· 同样的通过率，逐题表现如何？'}
+]
+const bioNames=bioModels.map(m=>m.name)
+const bioRuns=bioModels.map(m=>m.runs)
+const bioSummary=r=>{
  const responses=r.responses.flat()
- return {n:responses.length,passed:sum(r.passed.flat()),turns:mean(responses)}
-}
-function measure(title,values,max,labels,caption,changeText){
- return `<div class="measure"><div class="subhead"><b>${title}</b><strong>${changeText}</strong></div>${values.map((v,i)=>`<div class="measureBar">${bar(v,max,i?'blue':'')}<span>${labels[i]}</span></div>`).join('')}<p>${caption}</p></div>`
+ const n=responses.length,passed=sum(r.passed.flat()),total=sum(responses)
+ return {n,passed,turns:total/n,efficiency:1000*passed/total}
 }
 const passRate=s=>100*s.passed/s.n
 const rateShift=(a,b)=>100*(b.passed/b.n-a.passed/a.n)
-const avgDelta=(a,b)=>a===b?'持平':`${a>b?'少用':'多用'} ${Math.abs(a-b).toFixed(2)} 回合`
-const mainSol=DATA.bio.map(solSummary)
-$('bioDelta').innerHTML=`${delta(rateShift(...mainSol))}<small> pp</small>`
-function showBio(view){
- const [a,b]=mainSol
- const rates=mainSol.map(passRate),pp=rateShift(a,b)
- const summary=tasks.map((task,i)=>[task,...DATA.bio.map(r=>mean(r.responses[i])),...DATA.bio.map(r=>sum(r.passed[i]))])
- const rounds=[0,1,2].map(i=>DATA.bio.map(d=>['responses','passed'].map(key=>sum(d[key].map(v=>v[i])))))
- const gains=summary.filter(([,x,y])=>x>y).length
- const allShorter=rounds.every(([x,y])=>x[0]>y[0])
- const trend=pp===0?'持平':`${pp>0?'提高':'降低'} ${Math.abs(pp).toFixed(2)} 个百分点`
- const intro=`${tasks.length} 道核心题各跑 3 轮`
- const passText=`无检索组通过 ${a.passed}/${a.n} 次，检索组通过 ${b.passed}/${b.n} 次`
- $('solHeadline').textContent=`通过率${trend}，平均${avgDelta(a.turns,b.turns)}`
- $('solLead').textContent=`${intro}，${passText}。`+(allShorter?'三轮的平均答题回合数均下降。':`其中 ${gains} 道题的平均答题回合数下降。`)
- $('bioMetrics').innerHTML=
- measure('通过率',rates,100,rates.map(v=>v.toFixed(2)+'%'),`通过次数 ${a.passed}/${a.n} → ${b.passed}/${b.n}`,delta(pp)+' pp')+
- measure('平均答题回合数',[a.turns,b.turns],150,[a,b].map(r=>r.turns.toFixed(2)),`每次尝试平均${avgDelta(a.turns,b.turns)}`,changeLabel(a.turns,b.turns))
-
- const changed=summary.filter(([,x,y,p,q])=>p!==q).sort((a,b)=>(b[4]-b[3])-(a[4]-a[3]))
- $('bioChanges').innerHTML=changed.length?`<div class="outcome-title"><b>通过次数的变化</b><small>其余 ${summary.length-changed.length} 题持平</small></div>`+changed.map(([name,x,y,p,q])=>`<div class="changePair" aria-label="${name} 无检索通过 ${p} 次，检索后通过 ${q} 次"><span>${name}</span><div>${[p,q].map((v,i)=>`<div>${[0,1,2].map(j=>`<i class="${j<v?(i?'new':'old'):''}"></i>`).join('')}</div>`).join('')}<b class="${p<q?'up':'down'}">${delta(q-p,0)}</b></div></div>`).join(''):''
- $('bioChanges').hidden=!changed.length
- $('byTaskTitle').textContent=view?'逐题比较通过率与平均回合数':'逐轮比较通过率与平均回合数'
- if(view===0){
-  $('bioBody').innerHTML=`<div class="columns-panel">${['通过率','平均答题回合数'].map((label,j)=>{
-   const limit=j?160:100
-   const pairs=rounds.map(round=>round.map(r=>j?r[0]*3/a.n:r[1]*300/a.n))
-   return `<div><h4>${label}</h4><div class="columns">${pairs.map((pair,n)=>`<div>${pair.map((v,i)=>`<i class="${i?'blue':''}" style="height:${v*100/limit}%"><b>${v.toFixed(1)+(j?'':'%')}</b></i>`).join('')}<span>第 ${n+1} 轮</span></div>`).join('')}</div></div>`
-  }).join('')}</div>`
- }else{
-  const rows=summary.slice().sort((a,b)=>a[2]-a[1]-b[2]+b[1])
-  $('bioBody').innerHTML=`<div class="scale"><span>任务</span><span><i>0</i><i>110</i><i>220 回合</i></span><span>变化</span></div>`+rows.map(([name,x,y,p,q])=>cluster(name,x,y,220,`<small>通过率 ${Math.round(p/3*100)}% → ${Math.round(q/3*100)}%</small>`)).join('')
- }
+const bioStats=bioRuns.map(data=>data.map(bioSummary))
+const bioLink=document.querySelector('[data-bench="bio"]')
+const featuredBio=bioNames.indexOf(bioLink.dataset.model)
+$('bioDelta').firstChild.textContent=delta(rateShift(...bioStats[featuredBio]))
+const bioPercent=v=>v.toFixed(2)+'%'
+const roundsOf=(data,measure,reduce)=>[0,1,2].map(k=>data.map(arm=>reduce(arm[measure].map(row=>row[k]))))
+const bioScope=$('bioScope')
+tasks.forEach((name,i)=>bioScope.add(new Option(name,i)))
+const requestedBio=bioNames.indexOf(new URLSearchParams(location.search).get('model'))
+let bioIndex=Object.values(bioStudies).find(v=>'#'+v.hash===location.hash)?.model??Math.max(requestedBio,0)
+let bioViewIndex=0
+function bioOverview(){
+ const totals=[0,1].map(i=>({
+  n:sum(bioStats.map(pair=>pair[i].n)),passed:sum(bioStats.map(pair=>pair[i].passed))
+ }))
+ const [a,b]=totals
+ const gains=bioStats.map(([x,y])=>y.passed-x.passed)
+ const names=bioNames.map(name=>`<span class="model-name">${name}</span>`)
+ $('bioHeadline').innerHTML=`三种模型合计<span>多通过 ${b.passed-a.passed} 次</span>`
+ $('bioLead').innerHTML=`两种设置各 ${a.n} 次尝试。启用 RAG 后，整体通过率从 <b>${bioPercent(passRate(a))} 提升至 ${bioPercent(passRate(b))}</b>（${a.passed} → ${b.passed} 次）。${names[0]} 和 ${names[1]} 分别多通过 ${gains[0]} 次和 ${gains[1]} 次，${names[2]} 保持 ${bioPercent(passRate(bioStats[2][1]))}。`
 }
-tabs('bioView',['按轮次','按任务'],0,showBio)
-$('bioRaw').innerHTML=table(['完整核心集','轮次','通过率','平均答题回合数'],DATA.bio.flatMap((r,i)=>[0,1,2].map(n=>[i?'启用检索':'无检索',n+1,(100*mean(r.passed.map(t=>t[n]))).toFixed(2)+'%',mean(r.responses.map(t=>t[n])).toFixed(2)])))
+function currentBioTrials(data){
+ if(bioScope.value==='All')return data
+ return data.map(arm=>({passed:[arm.passed[Number(bioScope.value)]]}))
+}
+function renderBioCards(){
+ const overall=bioScope.value==='All'
+ const label=bioScope.selectedOptions[0].text
+ $('bioBenchTitle').textContent=overall?'不同模型的通过率对比':label+' · 三种模型的通过率'
+ $('bioBenchNote').textContent=(overall?'13 道核心题，每题重复 3 轮，每个模型在每种设置下各尝试 39 次。':'同一任务重复 3 轮，每个模型在每种设置下各尝试 3 次。')+'选择模型，查看各轮次或各任务的表现。'
+ const cards=bioModels.map(({name,runs})=>{
+  const pair=currentBioTrials(runs).map(r=>r.passed.flat())
+  const counts=pair.map(v=>sum(v)+'/'+v.length).join(' → ')
+  return comparison('GPT-'+name,pair.map(v=>100*sum(v)/v.length),`<span>通过 ${counts}</span>`)
+ })
+ tabs('bioModels',cards,bioIndex,i=>{
+  bioIndex=i
+  showBio()
+  if($('bioTurnModels').children[i].getAttribute('aria-pressed')!=='true')$('bioTurnModels').children[i].click()
+ })
+ for(const b of $('bioModels').children)b.setAttribute('aria-controls','bioBody bio-analysis bioRaw')
+}
+function taskTable(data,cases){
+ const rows=tasks.map((task,idx)=>{
+  const trials=data.map(arm=>arm.passed[idx])
+  const [a,b]=trials.map(sum)
+  const slug=Object.keys(bioStudies).find(key=>cases[key]?.task===idx)
+  const title=slug?`<a href="#${bioStudies[slug].hash}" data-evidence="${slug}">${task} ↗</a>`:`<span>${task}</span>`
+  const marks=trials.map((arm,i)=>`<span class="trial-results">
+   <span class="pass-blocks">${arm.map((pass,j)=>`<i class="${pass?(i?'hit-rag':'hit-base'):''}" title="第 ${j+1} 轮 · ${pass?'通过':'未通过'}"></i>`).join('')}</span>
+   <b>${sum(arm)}/3</b></span>`).join('')
+  const d=b-a
+  return `<div class="task-pass${String(idx)===bioScope.value?' scoped':''}">${title}${marks}<b class="${d>0?'up':d<0?'down':'flat'}">${d?delta(d,0):'持平'}</b></div>`
+ })
+ return `<div class="task-matrix"><div class="task-heading"><span>任务</span><span>无检索</span><span>启用检索</span><span>变化</span></div>${rows.join('')}</div>`
+}
+function showBio(){
+ const {name,runs,cases,question}=bioModels[bioIndex]
+ const scoped=currentBioTrials(runs)
+ const rounds=roundsOf(scoped,'passed',sum)
+ const n=scoped[0].passed.length
+ const label=bioScope.selectedOptions[0].text
+ $('byTaskTitle').textContent='GPT-'+name
+ if(bioViewIndex){
+  $('bioBody').innerHTML=taskTable(runs,cases)
+  $('bioChartNote').textContent='方格从左至右代表三轮评测，实色表示通过。变化为通过次数之差。'
+  all('#bioBody a').forEach(a=>a.onclick=()=>switchStory(a.dataset.evidence))
+ }else{
+  $('bioBody').innerHTML=passColumns(rounds,n)
+  const net=rounds.map(([a,b])=>delta(b-a,0))
+  $('bioChartNote').textContent=`${label} · 每轮 ${n} 道题。三轮通过次数的变化依次为 ${net.join('、')}。`
+ }
+ bioModels.forEach((m,i)=>$(m.analysis).hidden=i!==bioIndex)
+ $('bio-analysis').textContent=name+' '+question
+ $('bioMore').querySelector('summary').textContent=`查看 ${name} 逐轮成绩 · ${label}`
+ $('bioRaw').innerHTML=table(['轮次','设置','通过次数','通过率'],rounds.flatMap((pair,k)=>pair.map((p,i)=>[k+1,i?'启用检索':'无检索',p+'/'+n,bioPercent(100*p/n)])))
+}
 
+
+// Turn counts use different units in each benchmark. Pool only within one benchmark.
+function turnSummary(target,names,runs){
+ const combined=[0,1].map(i=>sum(runs.map(pair=>pair[i][1]))/sum(runs.map(pair=>pair[i][0])))
+ const row=(name,[a,b])=>{
+  // Keep small differences visible when the rounded values would look identical.
+  const digits=a!==b&&a.toFixed(2)===b.toFixed(2)?3:2
+  return [name,a.toFixed(digits),b.toFixed(digits),changeLabel(a,b)]
+ }
+ const values=runs.map((pair,k)=>row(names[k],pair.map(([n,total])=>total/n)))
+ values.push(row('总体',combined))
+ $(target).innerHTML=table(['模型','无检索','启用检索','变化率'],values)
+}
+turnSummary('sbTurnsSummary',models,models.map((_,i)=>turnSet('All',i+1,false)))
+turnSummary('bioTurnsSummary',bioNames.map(s=>'GPT-'+s),bioRuns.map(pair=>pair.map(({responses})=>{
+ const turns=responses.flat()
+ return [turns.length,sum(turns)]
+})))
+function showBioTurns(k){
+ const data=bioRuns[k],rounds=roundsOf(data,'responses',mean)
+ const tasksByChange=tasks.map((task,i)=>[task,...data.map(r=>mean(r.responses[i]))])
+  .sort((a,b)=>(a[2]-a[1])-(b[2]-b[1]))
+ const max=20*Math.ceil(Math.max(...tasksByChange.flatMap(r=>r.slice(1)))/20)
+ const [base,rag]=bioStats[k]
+ $('bioTurnRounds').innerHTML=table(['轮次','无检索','启用检索','变化率'],rounds.map(([a,b],j)=>['第 '+(j+1)+' 轮',a.toFixed(2),b.toFixed(2),changeLabel(a,b)]))
+ $('bioEfficiency').textContent=`${bioNames[k]} · 每千回合通过次数为 ${base.efficiency.toFixed(2)}（无检索）和 ${rag.efficiency.toFixed(2)}（启用检索）。`
+ $('bioTurnTasks').innerHTML=`<div class="scale"><span>任务</span><span><i>0</i><i>${max/2}</i><i>${max} 回合</i></span><span>变化</span></div>`+
+  tasksByChange.map(([task,a,b])=>cluster(task,a,b,max)).join('')
+}
+tabs('bioTurnModels',bioNames, bioIndex,showBioTurns)
+tabs('bioView',['按轮次','按任务'],0,i=>{bioViewIndex=i;showBio()})
+bioOverview()
+renderBioCards()
+bioScope.onchange=renderBioCards
+$('seeSol62Tasks').onclick=()=>{
+ bioScope.value='All'
+ renderBioCards()
+ const tab=$('bioView').children[1]
+ tab.click()
+ tab.focus({preventScroll:true})
+ $('bioBody').parentElement.scrollIntoView({block:'start'})
+}
 // Each entry names the dataset, model, round and evidence for its frames.
 const traces=[
- {tab:'星系导航',title:'为什么输入 M31 后还在地球？',meta:'Celestia · B-07 · GPT-6.1-sol',note:'ScienceBoard-Verified · 检索组第 1 轮',link:source('https://en.wikibooks.org/wiki/Celestia/Getting_Started#Other_Galaxies','Celestia / Other Galaxies'),verdict:'三轮通过 0/3 → 3/3',result:'第一轮从 7 步未通过，变为 4 步通过。',
+ {tab:'星系导航',title:'怎样选中仙女座星系并前往目标？',meta:'Celestia · B-07 · GPT-6.1-sol',note:'ScienceBoard-Verified · 检索组第 1 轮',link:source('https://en.wikibooks.org/wiki/Celestia/Getting_Started#Other_Galaxies','Celestia / Other Galaxies'),verdict:'三轮通过 0/3 → 3/3',result:'第 1 轮，无检索组在 7 回合后未通过检查，检索组在 4 回合内通过。',
  frames:[
  ['sky0','从地球出发','目标是前往仙女座星系，并把模拟时间调到正常速度的 6.25 倍。'],
- ['sky1','时间已调好，目标没有切换','模型输入 M31 后，左上角仍显示 Earth。它随后询问怎样选中并前往仙女座星系。',[5,15,23,11]],
- ['sky1','查到精确的输入格式','返回的第一条教程把 M 和 31 分开写。选中后还要按 G，才能真正前往目标。',null,['Other Galaxies','↵ M 31 ↵ g','保留 M 与 31 之间的空格']],
- ['sky3','核对星系和时间倍率','模型重新输入并执行前往。画面左上角变成 Andromeda Galaxy / M 31，右上角为 6.25×。',[5,15,65,7]]
+ ['sky1','时间倍率已调好，目标仍是地球','模型输入 M31 后，左上角仍显示 Earth。它随后询问怎样选中并前往仙女座星系。',[5,15,23,11]],
+ ['sky1','查到精确的输入格式','RAG 找到了完整的按键顺序。M 和 31 之间保留空格，按回车选中目标，再按 G 前往。',null,['Other Galaxies','↵ M 31 ↵ g','保留 M 与 31 之间的空格']],
+ ['sky3','核对星系和时间倍率','6.1-sol 按示例输入 M 31 并按 G。左上角显示 Andromeda Galaxy / M 31，右上角显示 6.25×。',[5,15,65,7]]
  ]},
- {tab:'删除变量',title:'删除按钮藏在编辑窗口里',meta:'KAlgebra · B-02 · HY4',note:'ScienceBoard-Verified · 第 1 轮两组对照',link:source('https://userbase.kde.org/KAlgebra/Console_Tab?oldid=269524','KDE Console Tab')+' · '+source('https://raw.githubusercontent.com/ShiinaHiiragi/kalgebra/a7bad22db1b31121ae89b0d175f389aee04efdd0/src/varedit.cpp','varedit.cpp'),verdict:'三轮通过 0/3 → 3/3',result:'原先三轮均用满 50 步。检索后分别用 4、5、5 步完成。',
+ {tab:'删除变量',title:'删除变量，为什么要先双击数值？',meta:'KAlgebra · B-02 · HY4',note:'ScienceBoard-Verified · 第 1 轮两组对照',link:source('https://userbase.kde.org/KAlgebra/Console_Tab?oldid=269524','KDE Console Tab')+' · '+source('https://raw.githubusercontent.com/ShiinaHiiragi/kalgebra/a7bad22db1b31121ae89b0d175f389aee04efdd0/src/varedit.cpp','varedit.cpp'),verdict:'三轮通过 0/3 → 3/3',result:'无检索组三轮都用满 50 回合。检索组分别用 4、5、5 回合通过。',
  frames:[
- ['del4','无检索 · 命令没能删除变量','右键和 Delete 都没有奏效。第 4 步输入 del euler，软件把它当作表达式，变量仍在列表中。',[18,24,36,9]],
- ['var0','检索组 · 两条证据拼出入口','KDE 手册提示双击变量的值可以编辑。模型继续查找删除入口，在编辑框源码中发现了删除按钮。',null,['KDE Console Tab  +  varedit.cpp','Remove Variable','双击右侧变量的值，进入编辑窗口']],
+ ['del4','无检索 · 命令没能删除变量','HY4 试过右键和 Delete，又输入 del euler。软件将它当作表达式处理，变量仍在列表中。',[18,24,36,9]],
+ ['var0','启用检索 · 结合手册和源码定位按钮','RAG 先从手册查到双击变量值可以编辑。HY4 追问如何删除，检索到的源码显示，删除按钮就在编辑窗口中。',null,['KDE Console Tab  +  varedit.cpp','Remove Variable','双击右侧变量的值，进入编辑窗口']],
  ['var2','找到了 Remove Variable','智能体双击 euler 的数值，编辑窗口左下方出现删除按钮。',[40,50,12,5]],
- ['var3','检查变量列表','点击后列表中的 euler 消失，另一个常量 e 保留。',[67,21,20,18]]
+ ['var3','检查变量列表','点击删除后，智能体在变量列表中确认 euler 已删除。',[67,21,20,18]]
  ]},
- {tab:'环境光设置',title:'环境光对应哪一个预设？',meta:'ChimeraX · A-09 · GPT-6.1-sol',note:'ScienceBoard-Verified · 第 1 轮两组对照',link:source('https://raw.githubusercontent.com/RBVI/ChimeraX/7048c533bbbb5abe674c625e5ad248a87f8d21b8/docs/user/tools/graphics.html','ChimeraX / Toolbar Graphics'),verdict:'三轮通过 0/3 → 3/3',result:'检索组三轮都选中 soft，各用 3 步完成。',
+ {tab:'环境光设置',title:'哪个光照预设能保留环境阴影？',meta:'ChimeraX · A-09 · GPT-6.1-sol',note:'ScienceBoard-Verified · 第 1 轮两组对照',link:source('https://raw.githubusercontent.com/RBVI/ChimeraX/7048c533bbbb5abe674c625e5ad248a87f8d21b8/docs/user/tools/graphics.html','ChimeraX / Toolbar Graphics'),verdict:'三轮通过 0/3 → 3/3',result:'三轮中，6.1-sol 都在查阅资料后执行了 lighting soft，每轮均在 3 回合内通过。',
  frames:[
- ['error1','无检索 · 直接输入 ambient','模型把任务用语当成预设名称。日志以红色报错，lighting ambient 没有生效。',[39,37,43,9]],
- ['light0','检索组 · 查工具栏的命令','第一条结果把带环境阴影的光照对应到 soft。另一个预设 flat 会去掉阴影。',null,['Graphics toolbar','lighting soft','ambient lighting and ambient shadows']],
+ ['error1','无检索 · 直接输入 ambient','6.1-sol 直接尝试 lighting ambient，ChimeraX 提示命令错误。',[39,37,43,9]],
+ ['light0','启用检索 · 查阅工具栏说明','工具栏手册把「环境光和环境阴影」对应到 lighting soft。另一个预设 flat 会关闭环境阴影。',null,['Graphics toolbar','lighting soft','ambient lighting and ambient shadows']],
  ['light1','选择带阴影的柔光','智能体按说明输入命令，再查询当前光照参数。'],
- ['light2','用日志复查参数','日志中显示环境光强度 1.5。智能体据此核对预设是否生效。',[39,36,43,24]]
+ ['light2','核对光照参数','执行 lighting soft 后，模型再次查询光照参数。日志显示环境光强度为 1.5，Multishadows 为 64。',[39,36,43,24]]
  ]},
- {tab:'三维绘图',title:'把球面的语法迁移到斜柱面',meta:'KAlgebra · C-17 · HY4',note:'ScienceBoard-Verified · 检索组第 1 轮',link:'KAlgebra 22.12.3 · 3D surfaces and dimension errors',verdict:'三轮通过 2/3 → 3/3',result:'第一轮从 15 步未通过，变为 4 步通过。',
+ {tab:'三维绘图',title:'球面示例怎样帮模型画出斜柱面？',meta:'KAlgebra · C-17 · HY4',note:'ScienceBoard-Verified · 检索组第 1 轮',link:'KAlgebra 22.12.3 · 3D surfaces and dimension errors',verdict:'三轮通过 2/3 → 3/3',result:'第 1 轮，无检索组在 15 回合后未通过检查，检索组在 4 回合内通过。',
  frames:[
- ['surface0','确认要画的曲面','模型要在三维视图绘制斜柱面，需要确认软件接受的方程形式。'],
- ['surface2','查到的是球面示例','第三次检索返回一个球面方程。示例表明，可以直接输入含三个变量的隐式等式。',null,['3D surfaces and dimension errors','x*x + y*y + z*z = 4','参考实例给出的是球面']],
+ ['surface0','确认要画的曲面','HY4 想直接输入斜柱面的隐式方程，先查询 KAlgebra 支持的写法。'],
+ ['surface2','查到的是球面示例','第 3 次检索返回了球面方程。这个例子确认，KAlgebra 可以直接绘制含 x、y、z 的隐式方程。',null,['3D surfaces and dimension errors','x*x + y*y + z*z = 4','可直接输入含三个变量的等式']],
  ['surface3','沿用语法，更换方程','模型用同样的等式形式写出 (x+z)^2+y^2=1，三维视图显示出黄色的倾斜柱面。',[18,73,30,5]]
  ]},
  null, // The spatial study is rendered from bioStudies.
- {tab:'分区统计',title:'从波段计算到 15 个分区的统计表',meta:'QGIS · GPT-6.1-terra',note:'OSWorld-Science 开发集 · 第 1 轮 · 查询摘录与最终界面',link:source('https://py.geocompx.org/03-spatial-operations','Geocomputation with Python')+' · '+source('https://docs.qgis.org/3.44/en/docs/user_manual/processing_algs/qgis/rasteranalysis.html','QGIS 3.44 / Zonal statistics'),verdict:'15 个分区全部通过检查',result:'所有分区的像元数均正确，植被指数的均值误差均在 0.001 以内。',
+ {tab:'分区统计',title:'查到公式后，怎样做分区统计？',meta:'QGIS · GPT-6.1-terra',note:'OSWorld-Science 开发集 · 第 1 轮 · 查询摘录与最终界面',link:source('https://py.geocompx.org/03-spatial-operations','Geocomputation with Python')+' · '+source('https://docs.qgis.org/3.44/en/docs/user_manual/processing_algs/qgis/rasteranalysis.html','QGIS 3.44 / Zonal statistics'),verdict:'15 个分区全部通过检查',result:'所有分区的像元数均正确，植被指数的均值误差均在 0.001 以内。',
  frames:[
- ['ndvi','查公式 · 第 2 次检索','智能体查询如何从近红外和红光波段计算植被指数。第二条结果给出公式，模型据此生成了植被指数图层。',null,['Geocomputation with Python','(nir − red) / (nir + red)','近红外和红光波段的归一化差值']],
- ['ndvi','查参数 · 第 5 次检索','要同时输出像元数和均值，智能体继续查阅 QGIS 的参数表，选择了计数与均值对应的两个选项。',null,['QGIS 3.44 / Zonal statistics','[0, 2]','0 对应像元数，2 对应均值']],
- ['ndvi','核对每个分区的统计结果','智能体把结果按分区导出。图中是任务结束时的 QGIS 属性表，两列统计量都通过了检查。']
+ ['ndvi','查公式 · 第 2 次检索','要计算每个分区的平均植被指数，先得知道怎样组合两个波段。RAG 从教材中找到了 NDVI 公式。',null,['Geocomputation with Python','ndvi = (nir-red)/(nir+red)','近红外和红光波段的归一化差值']],
+ ['ndvi','查参数 · 第 5 次检索','RAG 从 QGIS 手册中查到，0 表示计数，2 表示均值。模型据此选用 [0, 2]，一次输出两项统计。',null,['QGIS 3.44 / Zonal statistics','0 — Count 1 — Sum 2 — Mean','0 对应像元数，2 对应均值']],
+ ['ndvi','核对每个分区的统计结果','6.1-terra 把两次检索的结果用在同一个脚本里，按教材公式生成植被指数图层，再用手册中的参数导出分区统计表。']
  ]}
 ]
 let trace,step=0,timer
@@ -452,7 +782,7 @@ function showFrame(k){
  const [file,caption,,rect,evidence]=trace.frames[k]
  const media=file==='study'?studyReplay(k):file==='ndvi'&&evidence?'<div class="ndvi-source"></div>':photo(file.includes('.')?file:file+'.png',trace.meta+' · '+caption)
  const focus=rect?`<i class="spot" style="left:${rect[0]}%;top:${rect[1]}%;width:${rect[2]}%;height:${rect[3]}%"></i>`:''
- const quote=evidence?`<div class="evidence"><div><span>RECALL · ${evidence[0]}</span><b>${evidence[1]}</b><p>${evidence[2]}</p></div></div>`:''
+ const quote=evidence?`<div class="evidence"><div><span>检索原文 · ${evidence[0]}</span><b>${evidence[1]}</b><p>${evidence[2]}</p></div></div>`:''
  $('frame').classList.toggle('zone-result',file==='ndvi'&&!evidence)
  $('frame').innerHTML=media+focus+quote
  $('position').textContent=`${k+1} / ${trace.frames.length}`
@@ -474,33 +804,43 @@ $('playBtn').onclick=play
 
 // Contrast independent first runs and report all three repetitions alongside them.
 const pairs=[
- {id:'B-07',title:'看到了星系，还要飞到它附近',key:'↵ M 31 ↵ G',learn:'手册里的空格是名称的一部分，G 则是前往目标的快捷键。',
+ {id:'B-07',contribution:'查清导航步骤',title:'看到了星系，怎样才能抵达目标位置？',key:'↵ M 31 ↵ G',learn:'教程把选中星系和前往星系分成两步。6.1-sol 按示例输入带空格的 M 31，回车选中，再按 G 前往。',
   images:['far6','sky3'], area:[null,[5,15,66,8]],
-  steps:[['输入 M31 后改用对话框','改搜 Andromeda Galaxy，画面出现星系。第 7 回合结束，距离检查仍未通过。'],['按手册保留空格，再按 G','模型在第 2 回合追问导航方法，第 3 回合输入 M 31 并执行前往。最后核对时间倍率。']],
-  takeaway:'两张终态截图都能看到星系。任务还要求观察者到达指定距离，只有检索组通过。'},
- {id:'B-02',title:'删除变量的按钮，藏在数值编辑窗口里',key:'Remove Variable',learn:'KDE 手册指出双击变量值可以编辑。继续查阅编辑器源码，才看到删除按钮位于这个窗口里。',
+  steps:[['输入 M31 后改用对话框','6.1-sol 改用对话框搜索 Andromeda Galaxy。画面中已经能看到星系，但评测记录显示与目标的距离仍不符合要求。'],['按手册保留空格，再按 G','第 2 回合查到教程，第 3 回合就按示例前往 M 31。模型随后核对目标名称和时间倍率，本轮通过。']],
+  takeaway:'无检索组三轮都未通过距离检查。检索组按教程选中目标并前往，三轮均通过了评测。'},
+ {id:'B-02',contribution:'串联手册与源码',title:'删除变量，为什么要先双击数值？',key:'Remove Variable',learn:'手册告诉 HY4，双击数值就能打开编辑窗口。再查源码，HY4 找到了窗口里的删除按钮。两条线索合在一起，给出了完整的操作路径。',
   images:['del4','var2'],area:[[18,24,33,9],[40,50.5,11.7,4.6]],
-  steps:[['右键、Delete、输入删除命令','第 4 回合，软件把 del euler 当作表达式，右侧仍有 euler。模型继续试菜单和快捷键，直到超时。'],['双击变量值，点击删除按钮','第 1 回合追问删除入口。第 2 回合双击数值，打开图中窗口。第 3 回合点击删除，第 4 回合确认完成。']],
-  takeaway:'同一条线索对应两种收益。HY4 从三轮超时变为三轮全过。6.1-sol 和 6.1-terra 原本都能做对，检索后三轮都只需 4 回合。'},
- {id:'A-09',title:'用户说的 ambient，对应的是 soft 预设',key:'lighting soft',learn:'工具栏说明将「环境光和环境阴影」对应到 soft。另一个只用环境光的预设 flat 会关闭阴影。',
+  steps:[['右键、Delete、输入删除命令','第 4 回合，软件把 del euler 当作表达式处理。HY4 继续尝试菜单和快捷键，用满 50 回合仍未删除变量。'],['双击变量值，点击删除按钮','HY4 查到编辑窗口中有删除按钮，双击 euler 的数值打开窗口。点击删除后，它在第 4 回合确认变量已从列表消失。']],
+  takeaway:'HY4 在无检索时三轮都用满 50 回合，启用检索后三轮均在 5 回合内通过。6.1-sol 和 6.1-terra 的平均回合数分别从 12 和 21.67 降至 4。'},
+ {id:'A-09',contribution:'区分相似预设',title:'哪个光照预设能保留环境阴影？',key:'lighting soft',learn:'soft 和 flat 都使用环境光，区别在于是否保留环境阴影。RAG 从工具栏手册中查到，满足这两项要求的命令是 lighting soft。',
   images:['error1','light2'],area:[[39,37,43,9],[39,36,43,23]],
-  steps:[['把任务用语直接当作命令','lighting ambient 报错。模型翻找菜单，再尝试逐项配置光照参数，仍未通过。'],['查证预设名，一条命令完成设置','先查工具栏说明，执行 lighting soft，再查询参数。日志显示环境光强度为 1.5。']],
-  takeaway:'检索补上了用户描述和软件命令之间的对应关系。三轮中，模型都选择了 soft 预设。'},
- {id:'C-17',title:'给的是球面示例，画出的是斜柱面',key:'x*x + y*y + z*z = 4',learn:'检索返回的例子只画了一个球面。关键线索是 KAlgebra 支持含 x、y、z 的隐式方程。',
+  steps:[['直接尝试 lighting ambient','命令报错后，6.1-sol 转向菜单和参数设置，最终未通过评测。'],['查到命令 lighting soft','6.1-sol 查到预设名后直接执行 lighting soft。查询结果显示 Multishadows 为 64，与手册描述的环境阴影设置一致。']],
+  takeaway:'手册把「保留阴影」对应到具体预设。6.1-sol 三轮都直接选中 soft，无需逐项调整光照参数。'},
+ {id:'C-17',contribution:'从示例中提取写法',title:'球面示例怎样帮模型画出斜柱面？',key:'x*x + y*y + z*z = 4',learn:'RAG 找到的球面示例确认了隐式方程的写法。HY4 沿用这种写法，换成题目要求的斜柱面方程。',
   images:['half14','surface3'],area:[null,[18,73,29,5]],
-  steps:[['把方程拆成两个显式函数','模型尝试分别输入根式的正负两支。第一轮结束时有图形显示，但未通过检查。'],['保留等式，直接画出曲面','模型查了两次语法，然后把球面的写法迁移到 (x+z)^2+y^2=1。第 4 回合结束。']],
-  takeaway:'这次复用的是表达形式。无检索组三轮分别用了 15、3、25 回合。检索组三次都在 5 回合内完成。'},
+  steps:[['把方程拆成两个显式函数','模型尝试分别输入根式的正负两支。第 1 轮结束时，画面中的曲面未通过检查。'],['保留等式，直接画出曲面','HY4 按示例直接输入 (x+z)^2+y^2=1。软件绘出完整的斜柱面，第 4 回合通过检查。']],
+  takeaway:'从球面示例中提取隐式方程的写法后，HY4 直接绘制完整曲面。三轮都在 5 回合内完成，平均从 14.33 回合降至 4.33 回合。'},
 ]
 function series(title,values){
- const totals=values.map(x=>sum(x.map(t=>t[0])))
  const max=models.includes(title)?50:Math.max(...values.flat().map(r=>r[1]))
- return `<div class="trials"><div><b>${title}</b><span>通过 ${totals[0]}/3 → ${totals[1]}/3</span></div>${[0,1,2].map(j=>`<div><small>第 ${j+1} 轮</small><div>${values.map((row,i)=>`<div>${bar(row[j][1],max,i?'blue':'')}<b>${row[j][1]}</b></div>`).join('')}</div></div>`).join('')}</div>`
+ return `<div class="trials"><div><b>${title}</b></div>${[0,1,2].map(j=>`<div><small>第 ${j+1} 轮</small><div>${values.map((row,i)=>`<div>${bar(row[j][1],max,i?'blue':'')}<b>${row[j][1]}</b></div>`).join('')}</div></div>`).join('')}</div>`
+}
+function caseDetails(runs,takeaway,charts,multi=false){
+ const passed=runs.map(row=>sum(row.map(trial=>trial[0])))
+ return `<div class="case-results"><b>${multi?'HY4 · ':''}三轮通过次数</b><span>无检索 ${passed[0]}/3</span><span>启用检索 ${passed[1]}/3</span></div>
+ <details class="case-turns"><summary>${multi?'查看三种模型的逐轮回合数':'查看逐轮回合数'}</summary>
+  <div class="caseCharts ${multi?'multi':''}"><div class="caseMeaning"><p>${takeaway}</p>
+   <div class="legend compare"><span>无检索</span><span>启用检索</span></div></div>${charts}</div>
+ </details>`
 }
 // Render the two arms from the same task and numbered repetition.
 const arms=['无检索','启用检索']
 const scoreText=v=>v.toFixed(4)
 function studyScore(slug,round,arm){
- const {groups,cutoffs}=DATA.caseScores[slug]
+ const {groups,cutoffs}=DATA.terraScores[slug]||DATA.caseScores[slug]
+ if(DATA.terraScores[slug]){
+  return `<div class="study-score"><span>${bioStudies[slug].scoreLabel}</span><strong>${scoreText(groups[arm][round-1][0])}</strong></div>`
+ }
  const values=groups[arm][round-1]
  if(!cutoffs){
   return `<div class="study-score"><span>联合宏 F1 <strong>${scoreText(values[0])}</strong></span>
@@ -514,6 +854,14 @@ function studyScore(slug,round,arm){
  <i></i><span>${low}</span><span>门槛 ${scoreText(cutoffs[metric])}</span><span>${high}</span></div></div>`
 }
 function studyBreakdown(slug,round,check){
+ if(DATA.terraScores[slug]){
+  const {groups,task}=DATA.terraScores[slug]
+  const rows=[0,1,2].map(j=>['第 '+(j+1)+' 轮',...groups.map((values,k)=>
+   scoreText(values[j][0])+' · '+(DATA.bioTerra[k].passed[task][j]?'通过':'未通过'))])
+  return `<details class="study-detail terra-detail"><summary>查看三轮评测分</summary>
+   ${table(['轮次','无检索得分','启用检索得分'],rows)}
+   <p class="caption">表中得分为${bioStudies[slug].scoreLabel}。是否通过以 HyBioBench 的评测结果为准。</p></details>`
+ }
  const {groups,cutoffs}=DATA.caseScores[slug]
  const rows=bioScoreLabels[slug].map((title,n)=>{
   const values=groups.map(g=>g[round-1][n+1])
@@ -530,6 +878,35 @@ function batchValidation({mse}){
  return `<div class="batch-validation"><div><b>检索组内部验证</b><p>两次划分的平均均方误差降低 <strong>${drop.toFixed(1)}%</strong></p></div>
   <div class="check-plot"><div class="check-row"><span>均方误差</span><span>校正前</span><span>批次校正后</span><span>降幅</span></div>${chart}</div></div>`
 }
+// An illustrative, unweighted graph, independent of the benchmark data.
+// Scores solve A x = λ x for this connected graph, scaled to a maximum of 1.
+function centralityExample(showScores){
+ const edges=[[0,1],[1,2],[0,2],[2,3],[3,4],[4,5],[5,6]]
+ const nodes=[[25,23],[25,119],[94,71],[180,71],[264,71],[348,71],[431,71]]
+ const scores=[.8108922,.8108922,1,.6114251,.3654405,.20468,.0916528]
+ const caption=showScores?'A 的特征向量中心性为 0.611，B 为 0.205':'A 和 B 的连接数均为 2'
+ return `<svg class="centrality-map" viewBox="0 0 460 146" role="img" aria-label="无权无向图示意。${caption}">
+  <path d="${edges.map(([a,b])=>'M'+nodes[a]+'L'+nodes[b]).join('')}" stroke="#8dabde" stroke-width="2.6" fill="none"/>
+  ${nodes.map(([x,y],i)=>{
+   const label=i===3?'A':i===5?'B':''
+   const color=label==='A'?'#78f2da':label?'#ffce8c':'#accfff'
+   const radius=showScores?6+scores[i]*15:10
+   if(!label)return `<circle cx="${x}" cy="${y}" r="${radius}" fill="${color}"/>`
+   return `<g transform="translate(${x} ${y})" fill="${color}" font-size="22" font-weight="600" text-anchor="middle">
+    <circle r="29" opacity=".14"/><circle r="22"/>
+    <text y="8" fill="#102045">${label}</text>
+    <text y="61" font-size="21">${showScores?scores[i].toFixed(3):'2 条连接'}</text>
+   </g>`
+  }).join('')}
+ </svg>`
+}
+function centralityReplay(k){
+ if(k<2)return centralityExample(k===1)
+ if(k===2)return `<div class="adoption-steps">${[[87,'检索到指标'],[88,'开始试用'],[158,'生成预测']].map(([t,label])=>`<span>第 ${t} 回合<b>${label}</b></span>`).join('')}</div>`
+ const {round}=bioStudies.pgx
+ return `<div class="adoption-scores">${DATA.terraScores.pgx.groups.map((g,i)=>
+  `<div>${arms[i]}<b>${scoreText(g[round-1][0])}</b></div>`).join('')}</div>`
+}
 function studyReplay(k){
  const [label,term,explain]=trace.evidence[k]
  if(trace.study==='spatial'&&k===trace.frames.length-1){
@@ -538,19 +915,22 @@ function studyReplay(k){
   ).join('')
   return `<div class="bioframe"><div class="eyetag">${label}</div>${rows}<div class="legend compare"><span>无检索</span><span>启用检索</span></div></div>`
  }
- return `<div class="bioframe"><div class="eyetag">${label}</div><strong>${term}</strong><p>${explain}</p></div>`
+ const visual=trace.study==='pgx'?centralityReplay(k):''
+ return `<div class="bioframe"><div class="eyetag">${label}</div><strong>${term}</strong>${visual}<p>${explain}</p></div>`
 }
 function studyStep(study,isLookup,[turn,action]){
  const time=`<small>第 ${turn} 回合</small>`
  if(!isLookup)return `<li>${time}<p>${action}</p></li>`
  const [label,url]=study.ref
  return `<li class="lookup">${time}<details><summary>${action} <span>检索原文</span></summary>
-  <div><b>6.1-sol 的问题</b><p>${study.query}</p><q lang="en">${study.passage}</q>${source(url,label)}</div></details></li>`
+  <div><b>${bioNames[study.model??0]} 的问题（转述）</b><p>${study.query}</p>${study.rank?`<b>第 ${study.rank} 条检索结果 · 原文摘录</b>`:''}<q lang="en">${study.passage}</q>${source(url,label)}</div></details></li>`
 }
 function showStudy(slug){
- const study=bioStudies[slug],{task,batchCheck}=DATA.caseScores[slug]
+ const study=bioStudies[slug],{task,batchCheck}=DATA.terraScores[slug]||DATA.caseScores[slug]
+ const model=study.model??0,name=bioNames[model]
+ if(bioIndex!==model)$('bioModels').children[model].click()
  const {round,ref:[label,url]}=study
- const runs=DATA.bio.map(g=>g.responses[task].map((v,k)=>[g.passed[task][k],v]))
+ const runs=bioRuns[model].map(g=>g.responses[task].map((v,k)=>[g.passed[task][k],v]))
  const paths=[study.base,study.rag].map((route,i)=>{
   const [ok,turns]=runs[i][round-1]
   return `<article class="path ${i?'withRag':''}"><div class="pathTop"><b>${arms[i]}</b><span>${turns} 回合 · ${ok?'通过':'未通过'}</span></div>
@@ -558,23 +938,24 @@ function showStudy(slug){
    <ol class="timeline">${route.map((row,k)=>studyStep(study,i===1&&k===0,row)).join('')}</ol></article>`
  }).join('')
  $('contrast').hidden=false
- $('contrast').innerHTML=`<div class="study-head"><span>HyBioBench · GPT-6.1-sol max<i> · </i><b>${tasks[task]}</b></span><b>第 ${round} 轮</b></div>
+ $('contrast').innerHTML=`<div class="study-head"><span>HyBioBench · GPT-${name}<i> · </i><b>${tasks[task]}</b></span><b>第 ${round} 轮</b></div>
   <div id="studyContent">
-   <div class="study-intro"><h3>${study.title}</h3></div>
+   <div class="study-intro"><h3>${study.title}</h3>${study.topic?`<span>${study.topic}</span>`:''}</div>
    <div class="knowledge-flow">
-    <div><span>${icon('book')}检索依据 · ${source(url,label)}</span><p>${study.knowledge}</p></div>
+    <div><span>${icon('book')}RAG · ${study.contribution} · ${source(url,study.refShort||label)}</span><p>${study.knowledge}</p></div>
     <svg class="flow-arrow" viewBox="0 0 40 28" aria-hidden="true"><path d="M2 14h35m-10-10 10 10-10 10"/></svg>
-    <div><span>${icon('chart')}6.1-sol 如何应用</span><p>${study.action}</p></div>
+    <div><span>${icon('chart')}${name} 如何应用</span><p>${study.action}</p></div>
    </div>
+   ${study.evidenceNote?`<p class="adoption-note"><b>关键一步</b>${study.evidenceNote}</p>`:''}
    <div class="paths">${paths}</div>
    ${studyBreakdown(slug,round,batchCheck)}
-   <div class="caseCharts"><div class="caseMeaning"><b>三轮对照</b><p>${study.takeaway}</p><div class="legend compare"><span>无检索</span><span>启用检索</span></div></div>${series('答题回合数',runs)}</div>
+   ${caseDetails(runs,study.takeaway,series('答题回合数',runs))}
   </div>`
  $('replayDetails').open=false
  showPlayer({
-  tab:study.tab+' · 第 '+round+' 轮',meta:'HyBioBench · GPT-6.1-sol max · 启用检索',link:source(url,label),
+  tab:study.tab+' · 第 '+round+' 轮',meta:`HyBioBench · GPT-${name} · 启用检索`,link:source(url,label),
   study:slug,title:study.title,verdict:`第 ${round} 轮 · ${runs.map((r,i)=>arms[i]+(r[round-1][0]?'通过':'未通过')).join(' → ')}`,
-  result:study.finding,note:'按有效回复与检索日志重绘 · 第 '+round+' 轮',evidence:study.frames,
+  result:study.finding,note:'根据检索与操作记录重绘 · 第 '+round+' 轮',evidence:study.frames,
   frames:study.frames.map(([name,,,desc])=>['study',name,desc])
  })
 }
@@ -593,8 +974,8 @@ function showContrast(i){
  const multi=i===1
  const charts=multi?series(models[0],runs)+series(models[1],DATA.cases['6.1-sol-B02'])+series(models[2],DATA.cases['6.1-terra-B02']):series('三轮回合数',runs)
  $('contrast').innerHTML=`<div class="subhead caseIntro"><h3>${c.title}</h3><span class="caption">${trace.meta} · 第 1 轮</span></div><div class="paths">${stage}</div>
- <div class="evidenceLine"><div><small>RECALL · 关键证据</small><code>${c.key}</code></div><div><p>${c.learn}</p>${trace.link}</div></div>
- <div class="caseCharts ${multi?'multi':''}"><div class="caseMeaning"><b>三轮对照 · 回合数</b><p>${c.takeaway}</p><div class="legend compare"><span>无检索</span><span>启用检索</span></div></div>${charts}</div>`
+ <div class="evidenceLine"><div><small>RAG · ${c.contribution}</small><code>${c.key}</code></div><div><p>${c.learn}</p>${trace.link}</div></div>
+ ${caseDetails(runs,c.takeaway,charts,multi)}`
 }
 function showPlayer(entry){
  stop()
@@ -636,57 +1017,36 @@ addEventListener('hashchange',openStudy)
 openStudy()
 $('replayDetails').ontoggle=()=>{if(!$('replayDetails').open)stop()}
 document.querySelector('a[href="#traces"].primary').onclick=()=>switchStory(1)
-document.querySelector('[data-bench="bio"]').onclick=()=>$('bioView').firstElementChild.click()
+bioLink.onclick=()=>{
+ bioScope.value='All'
+ renderBioCards()
+ $('bioModels').children[featuredBio].click()
+ $('bioView').firstElementChild.click()
+}
 document.querySelector('[data-bench="sb"]').onclick=()=>{boardView=0;$('models').firstElementChild.click()}
 all('[data-story]').forEach(a=>a.onclick=()=>switchStory(Number(a.dataset.story)))
 
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 document.addEventListener('click',e=>{if(e.target.closest('button.photo, .note-open'))stop()})
-// Export one tidy aggregate file without server paths or raw prompts.
-$('export').onclick=()=>{
- const rows=[['dataset','configuration','group','metric','value','unit']]
- DATA.library.forEach(([name,n,c])=>rows.push(['Demo Library','2026-12-10',name,'documents',n,'count'],['Demo Library','2026-12-10',name,'cards',c,'count']))
- Object.entries(DATA.coverage).forEach(([group,rr])=>rr.forEach(([n,c],i)=>rows.push(['OSWorld-Science','round '+i,group,'documents',n,'count'],['OSWorld-Science','round '+i,group,'coverage',c,'%'])))
- Object.entries(DATA.metrics).forEach(([group,rr])=>rr.forEach(([r,p,n,ranks],i)=>[r,p,n,ranks[0],sum(ranks)].forEach((v,j)=>rows.push(['OSWorld-Science',methods[i],group,['Recall@5','Precision@5','NDCG@5','first direct','hits'][j],v,['%','%','score','count','count'][j]]))))
 
- for(const [group,appsData] of Object.entries(DATA.science)){
-  const appGroup=group.replace('+rag',''),i=groups.indexOf(appGroup)
-  const config=models[i]+(group.endsWith('+rag')?' + RAG':'')
-  for(const [app,r] of Object.entries(appsData)){
-   const n=sum(r.passes)
-   const metrics=[['pass_rate',r.passRate.toFixed(4),'%'],['attempts',r.tasks*3,'count'],['passed',n,'count'],['mean steps',r.avgSteps.toFixed(4),'steps']]
-   r.passes.forEach((v,k)=>metrics.push(['passed r'+(k+1),v,'count']))
-   for(const [key,val,unit] of metrics)rows.push(['ScienceBoard-Verified',config,app,key,val,unit])
-  }
+
+// Keep the active section and model when the reader switches languages.
+const languageLink=document.querySelector('.language-switch')
+if(languageLink){
+ const target=languageLink.getAttribute('href')
+ function syncLanguageLink(){
+  const params=new URLSearchParams()
+  const selected=new URLSearchParams(location.search).get('model')
+  if(selected&&/^6\.[12]-(sol|terra)$/.test(selected))params.set('model',selected)
+  const anchor=location.hash
+  const current=document.querySelector('#nav a[aria-current="location"]')?.hash
+  const visible=anchor && document.getElementById(anchor.slice(1))?.getBoundingClientRect()
+  const active=visible && visible.bottom>0 && visible.top<innerHeight ? anchor : current
+  const suffix=params.toString()
+  languageLink.href=target+(suffix?(target.includes('?')?'&':'?')+suffix:'')+(active && active!=='#overview'?active:'')
  }
- groups.forEach((model,i)=>Object.entries(DATA.turns[model]).forEach(([app,v])=>Object.entries(v).forEach(([name,arms])=>arms.forEach((values,j)=>{
-  values.forEach((n,k)=>rows.push(['ScienceBoard-Verified',models[i]+(j?' + RAG':''),app,name+' '+['attempts','turns','passes','RECALL turns'][k],n,'count']))
- }))))
- DATA.matched.forEach((v,i)=>v.forEach((n,j)=>rows.push(['ScienceBoard-Verified','matched',['improved','unchanged','regressed'][i],['task-model pairs','delta passes','base turns','RAG turns'][j],n,'count'])))
- DATA.bio.forEach((r,i)=>{
-  const sol=i?'GPT-6.1-sol max + Bio-RAG Light':'GPT-6.1-sol max'
-  tasks.forEach((name,j)=>{
-   for(const key of Object.keys(r)){
-    const unit=key==='passed'?'pass 0/1':'turns'
-    r[key][j].forEach((n,k)=>rows.push(['HyBioBench',sol,name,key+' r'+(k+1),n,unit]))
-   }
-  })
-  const stats=mainSol[i]
-  for(const [key,val,unit] of [['passed',stats.passed,'out of '+stats.n],['turns_mean',stats.turns.toFixed(4),'turns'],['pass_rate',passRate(stats).toFixed(4),'%']]){
-   rows.push(['HyBioBench',sol,'Core '+tasks.length,key,val,unit])
-  }
-  for(const [slug,{task,groups,cutoffs,batchCheck}] of Object.entries(DATA.caseScores)){
-   const metrics=['总分',...bioScoreLabels[slug]]
-   groups[i].forEach((trial,k)=>trial.forEach((v,j)=>rows.push(['HyBioBench',sol,tasks[task],metrics[j]+' r'+(k+1),v,'score'])))
-   if(!i&&cutoffs)cutoffs.forEach((v,j)=>rows.push(['HyBioBench','threshold',tasks[task],metrics[j+1],v,'lower bound']))
-   if(i&&batchCheck)batchCheck.mse.forEach((pair,k)=>pair.forEach((v,j)=>{
-    rows.push(['HyBioBench',sol,tasks[task],'internal r'+batchCheck.round+' split '+(k+1)+(j?' logit_gc':' uncorrected'),v,'MSE'])
-   }))
-  }
-  DATA.spatial[i].forEach((v,j)=>rows.push(['HyBioBench',sol,'空间细胞类型标注',['supertype','structure','substructure','joint'][j],v,'F1 mean']))
- })
- const href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
- const a=document.createElement('a');a.href=href;a.download='DemoCUA-2026-12.csv';a.click();setTimeout(()=>URL.revokeObjectURL(href),1500)
+ languageLink.addEventListener('click',syncLanguageLink)
+ languageLink.addEventListener('focus',syncLanguageLink)
+ languageLink.addEventListener('pointerenter',syncLanguageLink)
 }
-
