@@ -175,6 +175,21 @@ tabs('covTabs',['Coverage','Documents'],0,k=>{
 const {counts:catalogTotals,collections,cases:libraryCases,labels:stageLabels}=DATA.catalog
 const [softwareLibrary,biomedLibrary]=collections
 const libraryDate=c=>c.release
+// Card topics and the original example questions serve different purposes.
+const cardTitles={
+ "celestia": "Navigation shortcuts for a selected galaxy",
+ "chimerax": "Ambient lighting and shadows",
+ "grass-gis": "Text fields in vector attribute tables",
+ "kalgebra": "Computing a 2 × 2 determinant",
+ "lean": "Connectedness under continuous maps",
+ "texstudio": "Centering a heading across columns",
+ "clinical-medical-genetics": "Tumor testing and inherited risk",
+ "drug-discovery-admet": "Half-life and the remaining drug amount",
+ "microbiology-amr": "The definition of antimicrobial resistance",
+ "protein-structure-interactions": "Atomic coordinate fields in PDBx/mmCIF",
+ "single-cell-spatial-omics": "Barcode coordinates on a tissue section",
+ "variant-interpretation-genetics": "Types of structural variation"
+}
 const libraryStates=[{current:'celestia',stage:0},{current:'single-cell-spatial-omics',stage:0}]
 const maxCards=Math.max(...libraryCases.map(c=>c.searchable_cards))
 const uniqueCount=fmt(catalogTotals.distinct_card_ids)
@@ -231,7 +246,7 @@ function originalSource(ref){
  const position=ref.section+(ref.section.includes(ref.location_zh)?'':' · '+ref.location_zh)
  const link=url?.startsWith('https://')?source(escapeText(url),label+' ↗'):''
  return `<div class="reading-stack" lang="en">${blocks.join('')}</div>
-  <p class="interpretation"><b>What to look for</b> ${escapeText(ref.interpretation_zh)}</p>
+  <p class="interpretation"><b>Interpretation</b> ${escapeText(ref.interpretation_zh)}</p>
   <div id="viewSource">${icon('document')}<div><strong>${escapeText(ref.work)}</strong><span>${escapeText(position)}</span></div>${link}</div>`
 }
 const copyTimers=new WeakMap()
@@ -311,6 +326,7 @@ function renderLibrary(group){
   if(state.current!==entry.id)state.stage=0
   state.current=entry.id
   $('viewName').innerHTML=icon('book')+escapeText(entry.label_zh)
+  $('cardTitle').textContent=cardTitles[entry.id] || entry.label_zh
   $('viewQuestion').textContent=entry.question_zh
   $('relatedTrace').hidden=entry.id!=='celestia'
   $('cardCitation').querySelector('span').textContent=entry.source.label_zh
@@ -381,7 +397,7 @@ function paired(domain){
   const later=queryRanks.filter(([rank])=>rank>1)
   const first=rows=>rows.filter(([,rank])=>rank===1).length
   const strategy=['keyword search','query expansion','Qwen reranking','ensemble reranking'][m]
-  $('retrieval-analysis').textContent=m?`Where does ${strategy} help?`:'How often do keywords alone find the answer?'
+  $('retrieval-analysis').textContent=["Keyword search coverage and ranking", "Gains from query expansion", "Gains from hybrid search and Qwen reranking", "Gains from ensemble reranking"][m]
   const report=m===0?[
    ['Rank matters.',`The first result directly answered ${first(queryRanks)} of ${queryRanks.length} queries. Looking through the top five brought that count to ${queryRanks.length-missed.length}.`],
    ['Indexing common questions helps.',`When we indexed common ways to ask each question alongside the source text, keyword search found answers to ${sum(ranks[1][3])-sum(ranks[0][3])} more queries.`]
@@ -617,9 +633,9 @@ board()
 // Keep each model's run data and evidence together. A model without a
 // reviewed trace must not inherit another model's case scores or links.
 const bioModels=[
- {name:'6.1-sol',runs:DATA.bio,cases:DATA.caseScores,analysis:'solFindings',question:'· Checking assumptions against the data'},
- {name:'6.1-terra',runs:DATA.bioTerra,cases:DATA.terraScores,analysis:'terraFindings',question:'· Two ways a search changed the analysis'},
- {name:'6.2-sol',runs:DATA.bioSol62,cases:{},analysis:'sol62Findings',question:'· Same score, different outcomes'}
+ {name:'6.1-sol',runs:DATA.bio,cases:DATA.caseScores,analysis:'solFindings',heading:'Batch correction and image registration'},
+ {name:'6.1-terra',runs:DATA.bioTerra,cases:DATA.terraScores,analysis:'terraFindings',heading:'Feature selection and validation'},
+ {name:'6.2-sol',runs:DATA.bioSol62,cases:{},analysis:'sol62Findings',heading:'Task-level gains and losses'}
 ]
 const bioNames=bioModels.map(m=>m.name)
 const bioRuns=bioModels.map(m=>m.runs)
@@ -688,7 +704,7 @@ function taskTable(data,cases){
  return `<div class="task-matrix"><div class="task-heading"><span>Task</span><span>Without RAG</span><span>With RAG</span><span>Δ</span></div>${rows.join('')}</div>`
 }
 function showBio(){
- const {name,runs,cases,question}=bioModels[bioIndex]
+ const {name,runs,cases,heading}=bioModels[bioIndex]
  const scoped=currentBioTrials(runs)
  const rounds=roundsOf(scoped,'passed',sum)
  const n=scoped[0].passed.length
@@ -704,7 +720,7 @@ function showBio(){
   $('bioChartNote').textContent=`${label} · ${n} ${n===1?'task':'tasks'} per run. Change in passes by run · ${net.join(' · ')}`
  }
  bioModels.forEach((m,i)=>$(m.analysis).hidden=i!==bioIndex)
- $('bio-analysis').textContent=name+' '+question
+ $('bio-analysis').textContent=name+' · '+heading
  $('bioMore').querySelector('summary').textContent=`${name} · ${label} · Results by run`
  $('bioRaw').innerHTML=table(['Run','Condition','Passes','Pass rate'],rounds.flatMap((pair,k)=>pair.map((p,i)=>[k+1,i?'With RAG':'Without RAG',p+'/'+n,bioPercent(100*p/n)])))
 }
@@ -755,7 +771,7 @@ $('seeSol62Tasks').onclick=()=>{
 // ScienceBoard-Verified instructions are copied from tasks/VM, including spelling.
 // Calls and passages come from the retrieved text in each run, independent of the paired baseline.
 const traces=[
- {tab:'Andromeda',title:'The space in Andromeda’s catalog name matters',meta:'Celestia · B-07 · GPT-6.1-sol',note:'ScienceBoard-Verified · With RAG · Run 1',link:source('https://en.wikibooks.org/wiki/Celestia/Getting_Started#Other_Galaxies','Celestia · Other Galaxies'),verdict:'Passes · 0/3 → 3/3',result:'In run 1, 6.1-sol reached Andromeda in 4 turns with RAG. Without RAG, it stopped after 7 turns and failed the distance check.',
+ {tab:'Andromeda',title:'Target selection and navigation in Celestia',meta:'Celestia · B-07 · GPT-6.1-sol',note:'ScienceBoard-Verified · With RAG · Run 1',link:source('https://en.wikibooks.org/wiki/Celestia/Getting_Started#Other_Galaxies','Celestia · Other Galaxies'),verdict:'Passes · 0/3 → 3/3',result:'In run 1, 6.1-sol reached Andromeda in 4 turns with RAG. Without RAG, it stopped after 7 turns and failed the distance check.',
   prompt:'Go to the Andromeda Galaxy with time scale set to 6.25x faster in Celestia.',
   records:[['Query 2 · Result 1','how to select M31 Andromeda galaxy and go to object in Celestia Qt','For example, pressing ↵M 31↵g takes you to the Andromeda Galaxy (aka M 31), the closest spiral galaxy to the Milky Way.']],
  frames:[
@@ -764,7 +780,7 @@ const traces=[
  ['sky1','Check the exact keystrokes','The guide shows both steps in one example. Enter selects the object, and G takes the observer there.',null,['Other Galaxies','↵M 31↵g','Keep the space between M and 31.']],
  ['sky3','Check both conditions','The agent enters M 31 and presses G. Celestia shows “Andromeda Galaxy / M 31” and a time scale of 6.25×.',[5,15,65,7]]
  ]},
- {tab:'Remove a variable',title:'The variable editor contains the delete button',meta:'KAlgebra · B-02 · HY4',note:'ScienceBoard-Verified · Run 1 · Both conditions',link:source('https://userbase.kde.org/KAlgebra/Console_Tab?oldid=269524','KDE · Console Tab')+' · '+source('https://raw.githubusercontent.com/ShiinaHiiragi/kalgebra/a7bad22db1b31121ae89b0d175f389aee04efdd0/src/varedit.cpp','varedit.cpp'),verdict:'Passes · 0/3 → 3/3',result:'Without RAG, HY4 hit the 50-turn limit every time. With RAG, it passed in 4, 5 and 5 turns.',
+ {tab:'Remove a variable',title:'Removing a variable in KAlgebra',meta:'KAlgebra · B-02 · HY4',note:'ScienceBoard-Verified · Run 1 · Both conditions',link:source('https://userbase.kde.org/KAlgebra/Console_Tab?oldid=269524','KDE · Console Tab')+' · '+source('https://raw.githubusercontent.com/ShiinaHiiragi/kalgebra/a7bad22db1b31121ae89b0d175f389aee04efdd0/src/varedit.cpp','varedit.cpp'),verdict:'Passes · 0/3 → 3/3',result:'Without RAG, HY4 hit the 50-turn limit every time. With RAG, it passed in 4, 5 and 5 turns.',
   prompt:"Remove Euler's constant from variables list in KAlgebra.",
   records:[['Opening query · Result 1',"Remove Euler's constant from variables list in KAlgebra.",'If you want to edit the value of a variable, you can double click on the current value in the variables list and enter anything you want.'],['Query 2 · Result 2','KAlgebra remove a variable from variables list right click delete','m_removeBtn = m_buttonBox->addButton(i18n("Remove Variable"), QDialogButtonBox::DestructiveRole);']],
  frames:[
@@ -773,7 +789,7 @@ const traces=[
  ['var2','Find the button','HY4 double-clicks the value next to euler. The editor opens with a Remove Variable button at the bottom left.',[40,50,12,5]],
  ['var3','Check the variable list','After clicking Remove Variable, HY4 checks that euler is gone and e is still there.',[67,21,20,18]]
  ]},
- {tab:'Ambient light',title:'ChimeraX calls the preset “soft”',meta:'ChimeraX · A-09 · GPT-6.1-sol',note:'ScienceBoard-Verified · Run 1 · Both conditions',link:source('https://raw.githubusercontent.com/RBVI/ChimeraX/7048c533bbbb5abe674c625e5ad248a87f8d21b8/docs/user/tools/graphics.html','ChimeraX · Graphics toolbar'),verdict:'Passes · 0/3 → 3/3',result:'With RAG, 6.1-sol looked up the preset and ran “lighting soft”. It passed in 3 turns every time.',
+ {tab:'Ambient light',title:'The soft lighting preset in ChimeraX',meta:'ChimeraX · A-09 · GPT-6.1-sol',note:'ScienceBoard-Verified · Run 1 · Both conditions',link:source('https://raw.githubusercontent.com/RBVI/ChimeraX/7048c533bbbb5abe674c625e5ad248a87f8d21b8/docs/user/tools/graphics.html','ChimeraX · Graphics toolbar'),verdict:'Passes · 0/3 → 3/3',result:'With RAG, 6.1-sol looked up the preset and ran “lighting soft”. It passed in 3 turns every time.',
   prompt:'Let current lighting to be ambient in ChimeraX.',
   records:[['Query 2 · Result 1','Graphics toolbar ambient lighting button command','ambient lighting and ambient shadows | lighting soft']],
  frames:[
@@ -782,7 +798,7 @@ const traces=[
  ['light1','Apply the preset','6.1-sol runs “lighting soft”, then enters “lighting” to inspect the active settings.'],
  ['light2','Inspect the log','The log shows that ambient intensity is 1.5 and Multishadows is set to 64.',[39,36,43,24]]
  ]},
- {tab:'3D plotting',title:'From a sphere to a cylinder',meta:'KAlgebra · C-17 · HY4',note:'ScienceBoard-Verified · With RAG · Run 1',link:'KAlgebra 22.12.3 · 3D surfaces and dimension errors',verdict:'Passes · 2/3 → 3/3',result:'In the first run, HY4 passed in 4 turns with RAG. Without RAG, it failed after 15 turns.',
+ {tab:'3D plotting',title:'Reusing the syntax of a sphere equation',meta:'KAlgebra · C-17 · HY4',note:'ScienceBoard-Verified · With RAG · Run 1',link:'KAlgebra 22.12.3 · 3D surfaces and dimension errors',verdict:'Passes · 2/3 → 3/3',result:'In the first run, HY4 passed in 4 turns with RAG. Without RAG, it failed after 15 turns.',
   prompt:'If the equation of a cylinder directrix is { x^2 + y^2 + z^2 = 1, 2x^2 + 2y^2 + z^2 = 2 } and the direction numbers of its busbar are -1, 0, 1, please plot this cylinder in KAlgebra.',
   records:[['Query 3 · Result 3','KAlgebra 3D implicit equation syntax xyz arrow equation parametric surface vector u v accepted examples','The implicit sphere x*x+y*y+z*z=4 produced 2,142 mesh vertices.']],
  frames:[
@@ -791,7 +807,7 @@ const traces=[
  ['surface3','Apply the same syntax','HY4 enters (x+z)^2+y^2=1. The 3D view shows a yellow cylinder tilted in the requested direction.',[18,73,30,5]]
  ]},
  null,
- {tab:'Zonal stats',title:'Which formula and settings does QGIS need?',meta:'QGIS · GPT-6.1-terra',note:'OSWorld-Science dev set · Run 1 · Search excerpts and final screen',link:source('https://py.geocompx.org/03-spatial-operations','Geocomputation with Python')+' · '+source('https://docs.qgis.org/3.44/en/docs/user_manual/processing_algs/qgis/rasteranalysis.html','QGIS 3.44 · Zonal statistics'),verdict:'All 15 zones matched',result:'Pixel counts matched exactly. For every zone, mean NDVI was within 0.001 of the reference value.',
+ {tab:'Zonal stats',title:'Mean NDVI by zone',meta:'QGIS · GPT-6.1-terra',note:'OSWorld-Science dev set · Run 1 · Search excerpts and final screen',link:source('https://py.geocompx.org/03-spatial-operations','Geocomputation with Python')+' · '+source('https://docs.qgis.org/3.44/en/docs/user_manual/processing_algs/qgis/rasteranalysis.html','QGIS 3.44 · Zonal statistics'),verdict:'All 15 zones matched',result:'Pixel counts matched exactly. For every zone, mean NDVI was within 0.001 of the reference value.',
   prompt:'In QGIS, compute NDVI from the loaded “Red” and “NIR” bands, then compute for every unit in the “Admin units” layer the mean NDVI over that unit and the number of raster cells it covers. A raster cell belongs to a unit when the cell’s centre falls inside that unit’s polygon. Export one row per unit to /home/user/share/output/ndvi_by_unit.csv with exactly the columns unit_id, mean, pixel_count.',
   records:[['Query 2 · Result 2','QGIS raster calculator NDVI formula floating point red near infrared no data division zero output','ndvi = (nir-red)/(nir+red)'],['Query 5 · Result 1','QGIS PyQGIS QgsZonalStatistics calculateStatistics count mean example Qgis Zoned statistic enum','0 — Count 1 — Sum 2 — Mean']],
  frames:[
@@ -833,19 +849,19 @@ $('playBtn').onclick=play
 
 // These are separate first runs of the same task, one per condition.
 const pairs=[
- {id:'B-07',contribution:'Exact keystrokes',title:'How do you fly to Andromeda in Celestia?',key:'↵M 31↵g',learn:'The guide gives the full key sequence, including the space in M 31. Following it, 6.1-sol presses Enter to select Andromeda and G to fly there.',
+ {id:'B-07',contribution:'Exact keystrokes',title:'Selecting and navigating to the Andromeda Galaxy',key:'↵M 31↵g',learn:'The guide gives the full key sequence, including the space in M 31. Following it, 6.1-sol presses Enter to select Andromeda and G to fly there.',
   images:['far6','sky3'], area:[null,[5,15,66,8]],
   steps:[['Find the galaxy by name','After trying M31, 6.1-sol searches for “Andromeda Galaxy”. The galaxy appears on screen, but the run fails the distance check.'],['Select the target, then press G','On turn 2, the agent finds the exact keystrokes for M 31. On turn 3, 6.1-sol follows the sequence. The screen confirms the destination and time scale.']],
   takeaway:'6.1-sol passed all three runs with RAG and none without it.'},
- {id:'B-02',contribution:'Manual and source code',title:'Where is KAlgebra’s delete button?',key:'Remove Variable',learn:'The manual tells HY4 that double-clicking a value opens the editor. The source code shows that this same dialog contains the Remove Variable button.',
+ {id:'B-02',contribution:'Manual and source code',title:'The Remove Variable button in KAlgebra',key:'Remove Variable',learn:'The manual tells HY4 that double-clicking a value opens the editor. The source code shows that this same dialog contains the Remove Variable button.',
   images:['del4','var2'],area:[[18,24,33,9],[40,50.5,11.7,4.6]],
   steps:[['Try the menu, the Delete key and a command','On turn 4, KAlgebra reads “del euler” as an expression. HY4 keeps trying menus and shortcuts until it hits the 50-turn limit.'],['Open the value editor','HY4 double-clicks the value of euler, then clicks Remove Variable. On turn 4, it confirms the entry is gone.']],
   takeaway:'Without RAG, HY4 ran out of turns every time. With RAG, it passed each run in five turns or fewer. The average fell from 12 to 4 turns for 6.1-sol and from 21.67 to 4 for 6.1-terra.'},
- {id:'A-09',contribution:'Preset name',title:'Which command sets ambient lighting in ChimeraX?',key:'lighting soft',learn:'The toolbar guide maps the effect in the prompt to a preset. Both soft and flat use ambient light, but only soft keeps ambient shadows.',
+ {id:'A-09',contribution:'Preset name',title:'Ambient lighting with shadows in ChimeraX',key:'lighting soft',learn:'The toolbar guide maps the effect in the prompt to a preset. Both soft and flat use ambient light, but only soft keeps ambient shadows.',
   images:['error1','light2'],area:[[39,37,43,9],[39,36,43,23]],
   steps:[['Try “lighting ambient”','ChimeraX rejects the command. 6.1-sol searches the menus and adjusts one parameter at a time, but the final settings fail the check.'],['Look up the preset and run “lighting soft”','6.1-sol runs the command from the guide and checks the log. Multishadows is set to 64, consistent with the soft preset.']],
   takeaway:'With RAG, 6.1-sol found the preset in the documentation and passed in three turns on each of the three runs.'},
- {id:'C-17',contribution:'Worked example',title:'How do you plot a cylinder with one equation?',key:'x*x+y*y+z*z=4',learn:'The sphere example shows that KAlgebra accepts a single equation in three variables. HY4 uses the same syntax for the cylinder.',
+ {id:'C-17',contribution:'Worked example',title:'An implicit equation for an oblique cylinder',key:'x*x+y*y+z*z=4',learn:'The sphere example shows that KAlgebra accepts a single equation in three variables. HY4 uses the same syntax for the cylinder.',
   images:['half14','surface3'],area:[null,[18,73,29,5]],
   steps:[['Split the surface into two functions','HY4 plots the positive and negative branches of a square root separately. The resulting surface fails the check in run 1.'],['Plot the entire cylinder in one step','HY4 follows the sphere example and enters (x+z)^2+y^2=1. The tilted cylinder appears in the 3D view, and the run passes on turn 4.']],
   takeaway:'With RAG, HY4 passed every run in five turns or fewer. The average fell from 14.33 turns to 4.33.'},
