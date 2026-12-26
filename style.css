@@ -1075,7 +1075,7 @@ footer{border-top:1px solid var(--line)}
 #library .gallery{min-width:0;padding:22px 24px 17px;border-radius:17px}
 #library #viewName{font-size:1.04rem;color:#264dd8;letter-spacing:0}
 #library .gallery .subhead{gap:10px;flex-wrap:wrap}
-#viewQuestion{font-size:1.16rem;line-height:1.5;letter-spacing:-.012em;text-wrap:pretty}
+#cardTitle{font-size:1.16rem;line-height:1.5;letter-spacing:-.012em;text-wrap:pretty}
 #viewImage .photo{aspect-ratio:2/1;margin:10px 0 0;border-radius:11px;cursor:zoom-in;background:#f4f6f9}
 #viewImage .photo img{transition:opacity .15s}
 #viewImage .photo span{width:auto;height:30px;display:flex;gap:6px;padding:6px 10px;right:9px;bottom:9px;border-radius:7px}
@@ -1157,7 +1157,7 @@ footer{border-top:1px solid var(--line)}
  #library #libraries button span:nth-child(2):after{content:" 份 · "}
  #library #libraries button span:last-child:after{content:" 张"}
  #library .gallery{padding:16px 15px}
- #viewQuestion{font-size:1.06rem}
+ #cardTitle{font-size:1.06rem}
  #viewTabs button{font-size:.81rem}
  .librow{display:none}
  #viewImage .photo span{width:29px;height:29px;padding:0;justify-content:center}
@@ -1183,7 +1183,10 @@ footer{border-top:1px solid var(--line)}
 #viewName svg,#viewerDetails summary svg,#viewSource svg{height:19px;width:19px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
 #library #viewTabs{gap:3px}
 #library #viewTabs button{padding:5px 13px}
-#viewQuestion{margin-top:21px;font-size:1.25rem;line-height:1.5;letter-spacing:-.02em;text-wrap:pretty}
+#cardTitle{margin-top:21px;font-size:1.25rem;line-height:1.5;letter-spacing:-.02em;text-wrap:pretty}
+.card-question{margin:8px 0 2px;color:var(--body);font-size:.9rem;line-height:1.6;overflow-wrap:anywhere}
+.card-question span{margin-right:.38em;color:#496084;font-size:.86em;font-weight:550;white-space:nowrap}
+.card-question q{quotes:"“" "”" "‘" "’"}
 #reading{color:var(--body);font-size:.97rem;overflow-wrap:anywhere;min-width:0;padding-bottom:22px}
 #reading p{line-height:1.75}
 .reading-lead{margin:10px 0 18px}
@@ -1284,7 +1287,7 @@ footer{border-top:1px solid var(--line)}
  #library .gallery{padding:16px 16px 0}
  #library #viewName{font-size:1rem}
  #library #viewTabs button{font-size:.82rem;padding:5px 10px}
- #viewQuestion{font-size:1.1rem;margin-top:16px}
+ #cardTitle{font-size:1.1rem;margin-top:16px}
  #reading{font-size:.93rem;padding-bottom:16px}
  .reading-lead{margin:8px 0 14px}
  .reading-fields>div{padding:11px 12px;gap:10px}

@@ -174,6 +174,21 @@ tabs('covTabs',['核心覆盖率','累计资料'],0,k=>{
 const {counts:catalogTotals,collections,cases:libraryCases,labels:stageLabels}=DATA.catalog
 const [softwareLibrary,biomedLibrary]=collections
 const libraryDate=c=>c.release
+// Card topics and the original example questions serve different purposes.
+const cardTitles={
+ "celestia": "星系定位与导航快捷键",
+ "chimerax": "环境光预设与阴影效果",
+ "grass-gis": "矢量图层属性表的文本字段",
+ "kalgebra": "二阶矩阵的行列式计算",
+ "lean": "连续映射下的连通性",
+ "texstudio": "跨列表头的居中排版",
+ "clinical-medical-genetics": "肿瘤检测与遗传风险检测的区别",
+ "drug-discovery-admet": "半衰期与药物剩余量",
+ "microbiology-amr": "抗微生物药物耐药性的定义",
+ "protein-structure-interactions": "PDBx/mmCIF 中的原子坐标字段",
+ "single-cell-spatial-omics": "组织切片上的条形码坐标",
+ "variant-interpretation-genetics": "结构变异的分类"
+}
 const libraryStates=[{current:'celestia',stage:0},{current:'single-cell-spatial-omics',stage:0}]
 const maxCards=Math.max(...libraryCases.map(c=>c.searchable_cards))
 const uniqueCount=fmt(catalogTotals.distinct_card_ids)
@@ -310,6 +325,7 @@ function renderLibrary(group){
   if(state.current!==entry.id)state.stage=0
   state.current=entry.id
   $('viewName').innerHTML=icon('book')+escapeText(entry.label_zh)
+  $('cardTitle').textContent=cardTitles[entry.id] || entry.label_zh
   $('viewQuestion').textContent=entry.question_zh
   $('relatedTrace').hidden=entry.id!=='celestia'
   $('cardCitation').querySelector('span').textContent=entry.source.label_zh
@@ -379,8 +395,7 @@ function paired(domain){
   const recovered=missed.filter(([,rank])=>rank>0)
   const later=queryRanks.filter(([rank])=>rank>1)
   const first=rows=>rows.filter(([,rank])=>rank===1).length
-  const strategy=['关键词检索','扩展问法','混合检索与 Qwen 精排','多模型精排'][m]
-  $('retrieval-analysis').textContent=m?`${strategy}改进了哪些查询？`:'关键词检索能直接回答多少问题？'
+  $('retrieval-analysis').textContent=["关键词检索的命中率与排名", "扩展问法的检索增益", "混合检索与 Qwen 精排的检索增益", "多模型精排的检索增益"][m]
   const report=m===0?[
    ['直接定位原文。',`在 ${queryRanks.length} 次查询中，关键词检索有 ${queryRanks.length-missed.length} 次在前五条找到直接答案，其中 ${first(queryRanks)} 次排在首位。`],
    ['补充常见问法能扩大覆盖。',`在卡片中加入常见问法后，相同的 ${queryRanks.length} 次查询净增 ${sum(ranks[1][3])-sum(ranks[0][3])} 次命中。`]
@@ -601,9 +616,9 @@ board()
 // Keep each model's run data and evidence together. A model without a
 // reviewed trace must not inherit another model's case scores or links.
 const bioModels=[
- {name:'6.1-sol',runs:DATA.bio,cases:DATA.caseScores,analysis:'solFindings',question:'· 检索如何帮助验证方案？'},
- {name:'6.1-terra',runs:DATA.bioTerra,cases:DATA.terraScores,analysis:'terraFindings',question:'· 检索如何帮助模型选择方法？'},
- {name:'6.2-sol',runs:DATA.bioSol62,cases:{},analysis:'sol62Findings',question:'· 同样的通过率，逐题表现如何？'}
+ {name:'6.1-sol',runs:DATA.bio,cases:DATA.caseScores,analysis:'solFindings',heading:'批次校正与图像配准'},
+ {name:'6.1-terra',runs:DATA.bioTerra,cases:DATA.terraScores,analysis:'terraFindings',heading:'特征选择与验证方法'},
+ {name:'6.2-sol',runs:DATA.bioSol62,cases:{},analysis:'sol62Findings',heading:'逐题通过次数的变化'}
 ]
 const bioNames=bioModels.map(m=>m.name)
 const bioRuns=bioModels.map(m=>m.runs)
@@ -671,7 +686,7 @@ function taskTable(data,cases){
  return `<div class="task-matrix"><div class="task-heading"><span>任务</span><span>无检索</span><span>启用检索</span><span>变化</span></div>${rows.join('')}</div>`
 }
 function showBio(){
- const {name,runs,cases,question}=bioModels[bioIndex]
+ const {name,runs,cases,heading}=bioModels[bioIndex]
  const scoped=currentBioTrials(runs)
  const rounds=roundsOf(scoped,'passed',sum)
  const n=scoped[0].passed.length
@@ -687,7 +702,7 @@ function showBio(){
   $('bioChartNote').textContent=`${label} · 每轮 ${n} 道题。三轮通过次数的变化依次为 ${net.join('、')}。`
  }
  bioModels.forEach((m,i)=>$(m.analysis).hidden=i!==bioIndex)
- $('bio-analysis').textContent=name+' '+question
+ $('bio-analysis').textContent=name+' · '+heading
  $('bioMore').querySelector('summary').textContent=`查看 ${name} 逐轮成绩 · ${label}`
  $('bioRaw').innerHTML=table(['轮次','设置','通过次数','通过率'],rounds.flatMap((pair,k)=>pair.map((p,i)=>[k+1,i?'启用检索':'无检索',p+'/'+n,bioPercent(100*p/n)])))
 }
@@ -736,35 +751,35 @@ $('seeSol62Tasks').onclick=()=>{
 }
 // Each entry names the dataset, model, round and evidence for its frames.
 const traces=[
- {tab:'星系导航',title:'怎样选中仙女座星系并前往目标？',meta:'Celestia · B-07 · GPT-6.1-sol',note:'ScienceBoard-Verified · 检索组第 1 轮',link:source('https://en.wikibooks.org/wiki/Celestia/Getting_Started#Other_Galaxies','Celestia / Other Galaxies'),verdict:'三轮通过 0/3 → 3/3',result:'第 1 轮，无检索组在 7 回合后未通过检查，检索组在 4 回合内通过。',
+ {tab:'星系导航',title:'星系定位与导航指令',meta:'Celestia · B-07 · GPT-6.1-sol',note:'ScienceBoard-Verified · 检索组第 1 轮',link:source('https://en.wikibooks.org/wiki/Celestia/Getting_Started#Other_Galaxies','Celestia / Other Galaxies'),verdict:'三轮通过 0/3 → 3/3',result:'第 1 轮，无检索组在 7 回合后未通过检查，检索组在 4 回合内通过。',
  frames:[
  ['sky0','从地球出发','目标是前往仙女座星系，并把模拟时间调到正常速度的 6.25 倍。'],
  ['sky1','时间倍率已调好，目标仍是地球','模型输入 M31 后，左上角仍显示 Earth。它随后询问怎样选中并前往仙女座星系。',[5,15,23,11]],
  ['sky1','查到精确的输入格式','RAG 找到了完整的按键顺序。M 和 31 之间保留空格，按回车选中目标，再按 G 前往。',null,['Other Galaxies','↵ M 31 ↵ g','保留 M 与 31 之间的空格']],
  ['sky3','核对星系和时间倍率','6.1-sol 按示例输入 M 31 并按 G。左上角显示 Andromeda Galaxy / M 31，右上角显示 6.25×。',[5,15,65,7]]
  ]},
- {tab:'删除变量',title:'删除变量，为什么要先双击数值？',meta:'KAlgebra · B-02 · HY4',note:'ScienceBoard-Verified · 第 1 轮两组对照',link:source('https://userbase.kde.org/KAlgebra/Console_Tab?oldid=269524','KDE Console Tab')+' · '+source('https://raw.githubusercontent.com/ShiinaHiiragi/kalgebra/a7bad22db1b31121ae89b0d175f389aee04efdd0/src/varedit.cpp','varedit.cpp'),verdict:'三轮通过 0/3 → 3/3',result:'无检索组三轮都用满 50 回合。检索组分别用 4、5、5 回合通过。',
+ {tab:'删除变量',title:'变量编辑器中的删除操作',meta:'KAlgebra · B-02 · HY4',note:'ScienceBoard-Verified · 第 1 轮两组对照',link:source('https://userbase.kde.org/KAlgebra/Console_Tab?oldid=269524','KDE Console Tab')+' · '+source('https://raw.githubusercontent.com/ShiinaHiiragi/kalgebra/a7bad22db1b31121ae89b0d175f389aee04efdd0/src/varedit.cpp','varedit.cpp'),verdict:'三轮通过 0/3 → 3/3',result:'无检索组三轮都用满 50 回合。检索组分别用 4、5、5 回合通过。',
  frames:[
  ['del4','无检索 · 命令没能删除变量','HY4 试过右键和 Delete，又输入 del euler。软件将它当作表达式处理，变量仍在列表中。',[18,24,36,9]],
  ['var0','启用检索 · 结合手册和源码定位按钮','RAG 先从手册查到双击变量值可以编辑。HY4 追问如何删除，检索到的源码显示，删除按钮就在编辑窗口中。',null,['KDE Console Tab  +  varedit.cpp','Remove Variable','双击右侧变量的值，进入编辑窗口']],
  ['var2','找到了 Remove Variable','智能体双击 euler 的数值，编辑窗口左下方出现删除按钮。',[40,50,12,5]],
  ['var3','检查变量列表','点击删除后，智能体在变量列表中确认 euler 已删除。',[67,21,20,18]]
  ]},
- {tab:'环境光设置',title:'哪个光照预设能保留环境阴影？',meta:'ChimeraX · A-09 · GPT-6.1-sol',note:'ScienceBoard-Verified · 第 1 轮两组对照',link:source('https://raw.githubusercontent.com/RBVI/ChimeraX/7048c533bbbb5abe674c625e5ad248a87f8d21b8/docs/user/tools/graphics.html','ChimeraX / Toolbar Graphics'),verdict:'三轮通过 0/3 → 3/3',result:'三轮中，6.1-sol 都在查阅资料后执行了 lighting soft，每轮均在 3 回合内通过。',
+ {tab:'环境光设置',title:'保留阴影的环境光预设',meta:'ChimeraX · A-09 · GPT-6.1-sol',note:'ScienceBoard-Verified · 第 1 轮两组对照',link:source('https://raw.githubusercontent.com/RBVI/ChimeraX/7048c533bbbb5abe674c625e5ad248a87f8d21b8/docs/user/tools/graphics.html','ChimeraX / Toolbar Graphics'),verdict:'三轮通过 0/3 → 3/3',result:'三轮中，6.1-sol 都在查阅资料后执行了 lighting soft，每轮均在 3 回合内通过。',
  frames:[
  ['error1','无检索 · 直接输入 ambient','6.1-sol 直接尝试 lighting ambient，ChimeraX 提示命令错误。',[39,37,43,9]],
  ['light0','启用检索 · 查阅工具栏说明','工具栏手册把「环境光和环境阴影」对应到 lighting soft。另一个预设 flat 会关闭环境阴影。',null,['Graphics toolbar','lighting soft','ambient lighting and ambient shadows']],
  ['light1','选择带阴影的柔光','智能体按说明输入命令，再查询当前光照参数。'],
  ['light2','核对光照参数','执行 lighting soft 后，模型再次查询光照参数。日志显示环境光强度为 1.5，Multishadows 为 64。',[39,36,43,24]]
  ]},
- {tab:'三维绘图',title:'球面示例怎样帮模型画出斜柱面？',meta:'KAlgebra · C-17 · HY4',note:'ScienceBoard-Verified · 检索组第 1 轮',link:'KAlgebra 22.12.3 · 3D surfaces and dimension errors',verdict:'三轮通过 2/3 → 3/3',result:'第 1 轮，无检索组在 15 回合后未通过检查，检索组在 4 回合内通过。',
+ {tab:'三维绘图',title:'用隐式方程绘制斜圆柱面',meta:'KAlgebra · C-17 · HY4',note:'ScienceBoard-Verified · 检索组第 1 轮',link:'KAlgebra 22.12.3 · 3D surfaces and dimension errors',verdict:'三轮通过 2/3 → 3/3',result:'第 1 轮，无检索组在 15 回合后未通过检查，检索组在 4 回合内通过。',
  frames:[
  ['surface0','确认要画的曲面','HY4 想直接输入斜柱面的隐式方程，先查询 KAlgebra 支持的写法。'],
  ['surface2','查到的是球面示例','第 3 次检索返回了球面方程。这个例子确认，KAlgebra 可以直接绘制含 x、y、z 的隐式方程。',null,['3D surfaces and dimension errors','x*x + y*y + z*z = 4','可直接输入含三个变量的等式']],
  ['surface3','沿用语法，更换方程','模型用同样的等式形式写出 (x+z)^2+y^2=1，三维视图显示出黄色的倾斜柱面。',[18,73,30,5]]
  ]},
  null, // The spatial study is rendered from bioStudies.
- {tab:'分区统计',title:'查到公式后，怎样做分区统计？',meta:'QGIS · GPT-6.1-terra',note:'OSWorld-Science 开发集 · 第 1 轮 · 查询摘录与最终界面',link:source('https://py.geocompx.org/03-spatial-operations','Geocomputation with Python')+' · '+source('https://docs.qgis.org/3.44/en/docs/user_manual/processing_algs/qgis/rasteranalysis.html','QGIS 3.44 / Zonal statistics'),verdict:'15 个分区全部通过检查',result:'所有分区的像元数均正确，植被指数的均值误差均在 0.001 以内。',
+ {tab:'分区统计',title:'归一化植被指数（NDVI）的分区均值',meta:'QGIS · GPT-6.1-terra',note:'OSWorld-Science 开发集 · 第 1 轮 · 查询摘录与最终界面',link:source('https://py.geocompx.org/03-spatial-operations','Geocomputation with Python')+' · '+source('https://docs.qgis.org/3.44/en/docs/user_manual/processing_algs/qgis/rasteranalysis.html','QGIS 3.44 / Zonal statistics'),verdict:'15 个分区全部通过检查',result:'所有分区的像元数均正确，植被指数的均值误差均在 0.001 以内。',
  frames:[
  ['ndvi','查公式 · 第 2 次检索','要计算每个分区的平均植被指数，先得知道怎样组合两个波段。RAG 从教材中找到了 NDVI 公式。',null,['Geocomputation with Python','ndvi = (nir-red)/(nir+red)','近红外和红光波段的归一化差值']],
  ['ndvi','查参数 · 第 5 次检索','RAG 从 QGIS 手册中查到，0 表示计数，2 表示均值。模型据此选用 [0, 2]，一次输出两项统计。',null,['QGIS 3.44 / Zonal statistics','0 — Count 1 — Sum 2 — Mean','0 对应像元数，2 对应均值']],
@@ -804,19 +819,19 @@ $('playBtn').onclick=play
 
 // Contrast independent first runs and report all three repetitions alongside them.
 const pairs=[
- {id:'B-07',contribution:'查清导航步骤',title:'看到了星系，怎样才能抵达目标位置？',key:'↵ M 31 ↵ G',learn:'教程把选中星系和前往星系分成两步。6.1-sol 按示例输入带空格的 M 31，回车选中，再按 G 前往。',
+ {id:'B-07',contribution:'查清导航步骤',title:'仙女座星系的定位与导航',key:'↵ M 31 ↵ G',learn:'教程把选中星系和前往星系分成两步。6.1-sol 按示例输入带空格的 M 31，回车选中，再按 G 前往。',
   images:['far6','sky3'], area:[null,[5,15,66,8]],
   steps:[['输入 M31 后改用对话框','6.1-sol 改用对话框搜索 Andromeda Galaxy。画面中已经能看到星系，但评测记录显示与目标的距离仍不符合要求。'],['按手册保留空格，再按 G','第 2 回合查到教程，第 3 回合就按示例前往 M 31。模型随后核对目标名称和时间倍率，本轮通过。']],
   takeaway:'无检索组三轮都未通过距离检查。检索组按教程选中目标并前往，三轮均通过了评测。'},
- {id:'B-02',contribution:'串联手册与源码',title:'删除变量，为什么要先双击数值？',key:'Remove Variable',learn:'手册告诉 HY4，双击数值就能打开编辑窗口。再查源码，HY4 找到了窗口里的删除按钮。两条线索合在一起，给出了完整的操作路径。',
+ {id:'B-02',contribution:'串联手册与源码',title:'变量编辑器中的删除操作',key:'Remove Variable',learn:'手册告诉 HY4，双击数值就能打开编辑窗口。再查源码，HY4 找到了窗口里的删除按钮。两条线索合在一起，给出了完整的操作路径。',
   images:['del4','var2'],area:[[18,24,33,9],[40,50.5,11.7,4.6]],
   steps:[['右键、Delete、输入删除命令','第 4 回合，软件把 del euler 当作表达式处理。HY4 继续尝试菜单和快捷键，用满 50 回合仍未删除变量。'],['双击变量值，点击删除按钮','HY4 查到编辑窗口中有删除按钮，双击 euler 的数值打开窗口。点击删除后，它在第 4 回合确认变量已从列表消失。']],
   takeaway:'HY4 在无检索时三轮都用满 50 回合，启用检索后三轮均在 5 回合内通过。6.1-sol 和 6.1-terra 的平均回合数分别从 12 和 21.67 降至 4。'},
- {id:'A-09',contribution:'区分相似预设',title:'哪个光照预设能保留环境阴影？',key:'lighting soft',learn:'soft 和 flat 都使用环境光，区别在于是否保留环境阴影。RAG 从工具栏手册中查到，满足这两项要求的命令是 lighting soft。',
+ {id:'A-09',contribution:'区分相似预设',title:'保留阴影的环境光预设',key:'lighting soft',learn:'soft 和 flat 都使用环境光，区别在于是否保留环境阴影。RAG 从工具栏手册中查到，满足这两项要求的命令是 lighting soft。',
   images:['error1','light2'],area:[[39,37,43,9],[39,36,43,23]],
   steps:[['直接尝试 lighting ambient','命令报错后，6.1-sol 转向菜单和参数设置，最终未通过评测。'],['查到命令 lighting soft','6.1-sol 查到预设名后直接执行 lighting soft。查询结果显示 Multishadows 为 64，与手册描述的环境阴影设置一致。']],
   takeaway:'手册把「保留阴影」对应到具体预设。6.1-sol 三轮都直接选中 soft，无需逐项调整光照参数。'},
- {id:'C-17',contribution:'从示例中提取写法',title:'球面示例怎样帮模型画出斜柱面？',key:'x*x + y*y + z*z = 4',learn:'RAG 找到的球面示例确认了隐式方程的写法。HY4 沿用这种写法，换成题目要求的斜柱面方程。',
+ {id:'C-17',contribution:'从示例中提取写法',title:'用隐式方程绘制斜圆柱面',key:'x*x + y*y + z*z = 4',learn:'RAG 找到的球面示例确认了隐式方程的写法。HY4 沿用这种写法，换成题目要求的斜柱面方程。',
   images:['half14','surface3'],area:[null,[18,73,29,5]],
   steps:[['把方程拆成两个显式函数','模型尝试分别输入根式的正负两支。第 1 轮结束时，画面中的曲面未通过检查。'],['保留等式，直接画出曲面','HY4 按示例直接输入 (x+z)^2+y^2=1。软件绘出完整的斜柱面，第 4 回合通过检查。']],
   takeaway:'从球面示例中提取隐式方程的写法后，HY4 直接绘制完整曲面。三轮都在 5 回合内完成，平均从 14.33 回合降至 4.33 回合。'},
