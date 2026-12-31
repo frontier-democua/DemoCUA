@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>DemoCUA · 让通用模型更可靠地完成科研任务</title>
+<meta name="description" content="DemoCUA 自动整合手册、教程和源代码，快速构建可检索、可追溯的领域知识库。通用模型按需查阅原文，核对科研软件的操作步骤、选择数据分析方法并验证结果。">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css?v=trace-evidence-1">
+<link rel="preload" href="assets/field.webp" as="image">
+<script defer src="data/data.js?v=headings-1"></script>
+<script defer src="data/bio-studies.js?v=headings-1"></script>
+<script defer src="task-evidence.js?v=trace-evidence-1"></script>
+<script defer src="app.js?v=trace-evidence-1"></script>
+<script defer src="search-study.js?v=terra-main-1"></script>
+<meta property="og:type" content="website">
+<meta property="og:title" content="DemoCUA · 让通用模型更可靠地完成科研任务">
+<meta property="og:description" content="DemoCUA 自动整合手册、教程和源代码，快速构建可检索、可追溯的领域知识库。通用模型按需查阅原文，核对科研软件的操作步骤、选择数据分析方法并验证结果。">
+<meta property="og:locale" content="zh_CN">
+<link rel="canonical" href="./">
+</head>
+<body>
+<svg id="symbols" width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H5a2 2 0 0 0-2 2v10h2"/></symbol>
+<symbol id="done" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="document" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="disclose" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M4 20h16M6 16v-5m6 5V4m6 12V8" stroke-width="2.2"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 5a1.45 1.45 0 0 1 2.2-1.2L20 10.85a1.4 1.4 0 0 1 0 2.3L8.2 20.2A1.45 1.45 0 0 1 6 19Z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+</defs></svg>
+<header>
+<div class="wrap head">
+<a href="#overview" class="brand"><img src="assets/mark.svg" alt="">DemoCUA</a>
+<nav id="nav" aria-label="主导航"><a class="active" href="#overview">项目概览</a><a href="#architecture">整体架构</a><a href="#forge">数据构建</a><a href="#retrieval">知识检索</a><a href="#library">资料库</a><a href="#harness">智能体框架</a><a href="#results">评测结果</a><a href="#traces">轨迹对比</a><a href="#findings">核心发现</a></nav>
+<div class="head-tools"><button class="outline note-open"><svg><use href="#book"/></svg>研究说明</button><a class="language-switch" href="en/index.html" lang="en" hreflang="en"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.2" ry="9.3"/><path d="M2.7 12h18.6"/></svg><span>English</span></a></div>
+<button class="hamburger" aria-expanded="false" aria-controls="nav" aria-label="导航菜单"><svg><use href="#menu"/></svg></button>
+</div>
+<div class="scroll"></div>
+</header>
+<main>
+<section id="overview">
+<div class="hero">
+<div class="art" aria-hidden="true"><img src="assets/field.webp" alt="" width="2300" height="1525" id="field" fetchpriority="high">
+<svg class="pointer" viewBox="0 0 118 128" fill="none">
+<defs>
+<linearGradient id="side" x1="0.26" x2=".77" y1=".7" y2=".59"><stop stop-color="#2843d9"/><stop offset=".46" stop-color="#86c2ff"/><stop offset=".62" stop-color="#2337df"/><stop offset="1" stop-color="#1624ac"/></linearGradient>
+<linearGradient id="face" x1="0" x2=".74" y1=".3" y2=".7"><stop stop-color="#fff"/><stop offset=".6" stop-color="#e2f3ff"/><stop offset="1" stop-color="#8eb9ff"/></linearGradient>
+</defs>
+<path d="M12 8Q8 10 9 19l15 86q1 7 8 6l20-26 19 35q3 4 7 2l18-11q5-3 4-11L76 67l30-1q7-2 6-12Z" fill="url(#side)"/>
+<path d="M12 10Q11 5 16 7l93 46q5 3-1 5l-37 5 27 38-22 13-23-39-21 27q-3 4-4-2Z" fill="url(#face)" stroke="white" stroke-width="3" stroke-linejoin="round"/>
+<path d="m16 10 55 52 38-6Z" fill="white" opacity=".6"/>
+</svg>
+</div>
+<div class="wrap intro">
+<div class="copy">
+<div class="kicker"><span></span>RETRIEVAL-AUGMENTED COMPUTER USE</div>
+<h1>Demo<span>CUA</span></h1>
+<h2>让通用模型更可靠地完成科研任务</h2>
+<p>DemoCUA 自动整合手册、教程和源代码，快速构建可检索、可追溯的领域知识库。通用模型按需查阅原文，核对科研软件的操作步骤、选择数据分析方法并验证结果。</p>
+<div class="actions"><a class="primary" href="#traces"><svg><use href="#play"/></svg>轨迹对比</a><a class="outline" href="#results"><svg><use href="#chart"/></svg>查看评测结果</a></div>
+</div>
+</div>
+</div>
+<div class="wrap stats">
+<a href="#library"><strong id="uniqueCards">213,724</strong><span>可检索知识卡片</span></a>
+<a href="#retrieval"><strong>90.33<small>%</small></strong><span>开发集 · Recall@5</span></a>
+<a href="#results" data-bench="sb"><strong id="sbDelta">+2.98<small> pp</small></strong><span>ScienceBoard <i>·</i> HY4 通过率</span></a>
+<a href="#hybio" data-bench="bio" data-model="6.1-terra"><strong id="bioDelta">+10.26<small> pp</small></strong><span>HyBioBench <i>·</i> 6.1-terra 通过率</span></a>
+</div>
+</section>
+<section class="block" id="architecture" aria-labelledby="architecture-title">
+<div class="wrap">
+<div class="kicker"><span></span>SYSTEM ARCHITECTURE</div>
+<h2 id="architecture-title"><span>领域知识库</span><wbr><span>与智能体执行框架</span></h2>
+<p class="lead"><b>Demo Forge</b> 将教材、手册、教程和源代码整理成知识卡片，存入共享知识库 <b>Demo Library</b>。<b>Demo Viewer</b> 根据问题检索卡片，优先返回最相关的原文和配图。智能体通过 <b>Agent Harness</b> 查阅资料，决定如何操作软件或分析数据。</p>
+
+<figure id="systemMap" class="sys-map" aria-label="DemoCUA 整体架构与交互示例">
+<div class="sys-stage" role="img" aria-label="Demo Forge 将资料整理到 Demo Library。Agent Harness 将问题发给 Demo Viewer，后者检索资料库并返回排序后的证据。智能体检查界面变化或程序输出，必要时再次检索。">
+  <div class="sys-panel sys-forge" data-node="forge">
+    <div class="sys-heading"><span>1</span>Demo Forge</div>
+    <div class="sys-function">
+      <svg viewBox="0 0 76 78" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+        <rect x="5" y="18" width="49" height="58" rx="5" fill="#b9ceff"/>
+        <rect x="13" y="10" width="49" height="58" rx="5" fill="#e0ebff"/>
+        <rect x="21" y="2" width="49" height="58" rx="5" fill="white"/>
+        <path d="M30 15h31" stroke-width="3"/>
+        <path d="M30 25h24m-24 10h29m-29 10h18" stroke-width="2"/>
+      </svg>
+      <div><b>采集专业资料</b><span>生成知识卡片</span></div>
+    </div>
+  </div>
+  <div class="sys-panel sys-viewer" data-node="viewer">
+    <div class="sys-heading"><span>2</span>Demo Viewer</div>
+    <div class="sys-function">
+      <svg viewBox="0 0 82 78" aria-hidden="true" fill="none" stroke="currentColor">
+        <rect x="2" y="5" width="57" height="62" rx="5" fill="white" stroke-width="1.6"/>
+        <path d="M12 18h36" stroke-width="3"/>
+        <path d="M12 28h29m-29 10h32m-32 10h23" stroke-width="2"/>
+        <path d="m62 57 16 16" stroke="#102445" stroke-width="7"/>
+        <circle cx="51" cy="45" r="18" stroke="#102445" stroke-width="3.6" fill="#dcf4ff"/>
+        <path d="M41 41h20m-20 8h13" stroke-width="2.6"/>
+      </svg>
+      <div><b>检索相关内容</b><span>按相关性排序</span></div>
+    </div>
+  </div>
+  <div class="sys-publish sys-links">
+    <span class="sys-wire" data-edge="publish">发布卡片</span>
+  </div>
+  <div class="sys-lookup sys-links">
+    <span class="sys-wire" data-edge="search">检索</span>
+    <span class="sys-wire reverse" data-edge="matches">匹配结果</span>
+  </div>
+  <div class="sys-library" data-node="library">
+    <svg viewBox="0 0 62 62" aria-hidden="true" fill="#6494fc" stroke="#102445" stroke-width="1.4">
+      <path d="M3 11v40a28 8 0 0 0 56 0V11Z"/>
+      <path d="M3 24a28 8 0 0 0 56 0M3 37a28 8 0 0 0 56 0" fill="none"/>
+      <ellipse cx="31" cy="11" rx="28" ry="8" fill="#cadcff"/>
+    </svg>
+    <div><b>Demo Library</b><span>知识卡片、版本信息、配图与出处</span></div>
+  </div>
+  <div class="sys-exchange sys-links">
+    <span class="sys-wire reverse" data-edge="query">查询</span>
+    <span class="sys-wire" data-edge="evidence">证据</span>
+  </div>
+  <div class="sys-panel sys-harness" data-node="harness">
+    <div class="sys-heading"><span>3</span>Agent Harness</div>
+    <div class="sys-loop">
+      <div class="sys-actor" data-node="agent">
+        <svg viewBox="0 0 86 78" aria-hidden="true" fill="currentColor">
+          <rect x="6" y="2" width="74" height="74" rx="16"/>
+          <path d="m25 16 41 21-19 3 11 19-10 5-11-19-10 13Z" fill="white"/>
+        </svg>
+        <b>智能体</b>
+      </div>
+      <div class="sys-execution sys-links">
+        <span class="sys-wire" data-edge="act">操作</span>
+        <span class="sys-wire reverse" data-edge="feedback">反馈</span>
+      </div>
+      <div class="sys-actor" data-node="desktop">
+        <svg viewBox="0 0 104 78" aria-hidden="true" stroke="currentColor" fill="none">
+          <rect x="3" y="2" width="92" height="60" rx="5" stroke-width="1.8" fill="white"/>
+          <rect x="8" y="7" width="82" height="9" rx="2" stroke="none" fill="#62c4bd"/>
+          <path d="m18 47 15-12 14 9 26-20M49 62v10M28 72h43" stroke-width="3.2"/>
+          <circle cx="85" cy="57" r="17" fill="currentColor" stroke="white" stroke-width="2.4"/>
+          <path d="m77 57 6 5 10-12" stroke="white" stroke-width="3.6"/>
+        </svg>
+        <b>任务环境</b>
+      </div>
+    </div>
+    <div class="sys-verify">检查执行结果，判断是否需要再次检索</div>
+  </div>
+</div>
+<figcaption class="sys-demo">
+  <div class="sys-caption-head">
+    <div><b>KAlgebra</b><span>删除变量 euler</span></div>
+    <button id="sysPlay" aria-label="播放架构示例"><svg><use href="#play"/></svg>播放示例</button>
+  </div>
+  <div class="sys-story">
+    <div id="sysSteps" role="group" aria-label="选择架构示例步骤"></div>
+    <p id="sysDetail" aria-live="polite"></p>
+  </div>
+</figcaption>
+</figure>
+</div></section>
+<section class="block" id="forge">
+<div class="wrap">
+<div class="kicker"><span></span>DEMO FORGE</div>
+<h2>领域知识库的自动构建</h2>
+<p class="lead">输入学科主题、关键词或软件名称，Demo Forge 自动搜集专业资料，对照目录补采缺失章节，生成可追溯的知识卡片。</p>
+<div class="pipe" id="pipeline">
+<article>
+<svg viewBox="0 0 144 94"><g fill="#eef5ff" stroke="#759fff" stroke-width="1.4" stroke-linejoin="round"><path d="m29 21 42-13 31 16v49L61 87 29 70Z" fill="#bcd8ff"/><path d="m30 21 31 15 41-12-31-16Z"/><path d="M61 36v51l-32-17V21" fill="#3f65f5"/><path d="M62 42 99 31M62 51l37-11M62 59l37-11" stroke="white" stroke-width="3"/><circle cx="94" cy="51" r="20" fill="#f6fcff" stroke="#3055e9" stroke-width="4"/><path d="m109 66 15 14" stroke="#3359f3" stroke-width="7" stroke-linecap="round"/><path d="m37 36 15 7m-15-1 10 5" stroke="white" stroke-width="2.5"/></g></svg>
+<h3>确定采集范围</h3><p>按学科主题查找开放教材，按软件名称和版本查找官方手册。</p></article>
+<article>
+<svg viewBox="0 0 144 94"><g stroke-linejoin="round" stroke="#7fa6ff" stroke-width="1.5"><path d="m24 31 57-19 39 20-1 40-59 16-35-18Z" fill="#9dbdfd"/><path d="m24 31 35 18 60-17-38-20Z" fill="#e1efff"/><path d="M24 31 59 49v39L24 70Z" fill="#3165f4"/><path d="m37 38-1-13 40-13v13" fill="#fff"/><path d="m49 43-1-19 41-13 1 26" fill="#d7ecff"/><path d="M60 49V27l43-13v22" fill="white"/><path d="m67 32 27-8m-27 14 19-6" stroke-width="3"/><path d="m59 49 61-17v39L59 88Z" fill="#6596fe"/><path d="m81 56 17-5" stroke="#fff" stroke-width="5"/></g></svg>
+<h3>补全资料</h3><p>对照目录核对版本，补齐遗漏章节，再沿参考文献查找相关资料。</p></article>
+<article>
+<svg viewBox="0 0 144 94"><g fill="#b7cfff" stroke-linejoin="round" stroke-width="1.4" stroke="#7da5ff"><path d="m21 59 63-21 39 29-65 21Z" fill="#395bf3"/><path d="m21 45 63-21 39 29-65 21Z"/><path d="m21 30 63-21 39 29-65 21Z" fill="#f3f9ff"/><path d="m39 30 15-5 14 10-15 5Z" fill="#598aff"/><path d="m61 24 23-8m-17 13 23-8m-16 13 18-6M59 45l40-13" stroke-width="2.8" /></g></svg>
+<h3>切分与去重</h3><p>按章节切分，合并重复段落。图与图注、步骤与前提保存在一起。</p></article>
+<article>
+<svg viewBox="0 0 144 94"><g stroke="#739eff" stroke-width="1.6"><path d="M37 24v45a35 15 0 0 0 70 0V24" fill="#3c61f6"/><path d="M37 24v30a35 15 0 0 0 70 0V24" fill="#6298ff" stroke="white"/><path d="M37 24v15a35 15 0 0 0 70 0V24" fill="#afd1ff" stroke="white"/><ellipse cx="72" cy="24" rx="35" ry="15" fill="#eef7ff"/><ellipse cx="72" cy="24" rx="18" ry="7" fill="#c8ddff"/><path d="M91 44v1m0 14v1m0 14v1" stroke="white" stroke-width="4" stroke-linecap="round"/></g></svg>
+<h3>建立索引</h3><p>补充常见问法，建立关键词和向量索引。软件资料还可按版本筛选。</p></article>
+</div>
+<div class="build-heading">
+<h3>两个领域的资料采集均在两小时内完成</h3>
+<p>在 OSWorld-Science 开发集上，Demo Forge 完成首轮采集和三轮扩充，收录生物医学资料 6,057 份、地球科学资料 7,233 份。</p>
+</div>
+<div class="split build">
+<div>
+<div class="subhead"><h4 id="coverageHeading">核心资料覆盖率</h4><div class="tabs" id="covTabs" aria-label="采集指标"></div></div>
+<div class="legend"><span>生物医学</span><span>地球科学</span></div><div id="coverage" aria-live="polite"></div>
+<p class="caption" id="coverageNote"></p>
+</div>
+<div class="speed">
+<h4>基础建库用时（含关键词索引）</h4>
+<div class="legend"><span>采集</span><span>卡片生成、索引与发布</span></div>
+<div class="time"><b>生物医学</b><strong>约 4.8 小时</strong></div>
+<div class="timebar" style="width:67.53%"><span style="flex:102">102 分钟</span><span style="flex:185">185 分钟</span></div>
+<div class="time"><b>地球科学</b><strong>约 7.1 小时</strong></div>
+<div class="timebar"><span style="flex:116">116 分钟</span><span style="flex:309">309 分钟</span></div>
+<p class="caption">总用时为估算值，生成常见问法和建立向量索引另计。</p>
+</div></div>
+
+<aside class="expansion" aria-label="补采效果">
+<div><b>自动补采提高了核心资料覆盖率。</b>Demo Forge 对照目录、追踪引用，补采首轮遗漏的章节。三轮扩充后，生物医学的核心覆盖率提高了 34.5 个百分点，地球科学提高了 43.3 个百分点。</div>
+<div class="manual"><span>QuPath 0.7.0 手册 · 63 项全部收录</span><div><strong>20</strong> 首轮 <i>→</i> <strong>62</strong> 扩充一 <i>→</i> <strong>63</strong> 扩充二</div></div>
+</aside>
+</div></section>
+<section class="block" id="retrieval">
+<div class="wrap">
+<div class="kicker"><span></span>DEMO VIEWER</div>
+<h2>检索精度与稳定性</h2>
+<p class="lead">Demo Viewer 支持关键词检索和语义检索。在 OSWorld-Science 开发集的 600 次查询中，单用关键词有 418 次在前五条结果中找到直接答案。加入语义检索和多模型精排后，命中次数升至 <b>542 次</b>，净增 <b>124 次</b>。Recall@5 从 <b>69.67%</b> 提高到 <b>90.33%</b>。</p>
+<div class="retrieval-protocol"><span>生物医学与地球科学 · 各 100 题</span><span>每题 3 种问法</span><span>共 41,189 张开发集卡片</span></div>
+<div class="subhead retrieval-controls">
+<div class="tabs" id="domains" role="group" aria-label="检索领域"></div>
+<div class="tabs" id="pairTabs" role="group" aria-label="检索方法"></div>
+</div>
+<div id="retrievalSummary" aria-live="polite"></div>
+<details id="metricDetails">
+<summary>查看四种检索方法的完整指标</summary>
+<div id="metrics"></div>
+<p id="metricNote" class="caption"></p>
+</details>
+<div class="paired">
+<h3>不同问法下的命中分布</h3>
+<p class="caption">每个圆点代表一道题，颜色表示三种问法中有几种能在前 5 条结果里找到直接答案。</p>
+<div class="split stability"><div><div id="pairStats" aria-live="polite"></div><div id="pairLegend"></div></div>
+<div><div id="grids"></div><p id="pairHint" class="caption"></p></div></div>
+</div>
+<aside class="insights" aria-labelledby="retrieval-analysis">
+<h3 id="retrieval-analysis">多模型精排的检索增益</h3>
+<ul class="brief-list" id="retrievalNotes" aria-live="polite"></ul>
+</aside>
+<div class="explorer split">
+<div class="question">
+<h3>不同问法下的原文排名</h3>
+<select id="example" aria-label="检索示例"></select>
+<div id="variants"></div>
+</div>
+<div><div class="rankhead"><b>首条直接答案的位置</b><span class="caption">Top 5</span></div>
+<div id="ranking"></div><p id="answer"></p></div>
+</div>
+<p class="caption" id="exampleCaption"></p>
+</div></section>
+<section class="block tint" id="library" aria-labelledby="libraryTitle">
+<div class="wrap">
+<div class="kicker"><span></span>DEMO LIBRARY</div>
+<h2 id="libraryTitle">知识卡片与原文溯源</h2>
+<p class="lead">Demo Library 覆盖 6 款科学软件和 6 个生物医学方向，共有 <b id="libraryUnique">213,724</b> 张可检索知识卡片。卡片保留方法说明、操作步骤和出处，方便模型核对适用条件。</p>
+<div id="libraryTabs" role="group" aria-label="选择资料库"></div>
+<div class="library split">
+<div class="shelf">
+  <div class="shelf-header" id="collectionStats"></div>
+  <div class="librow cap"><span id="libraryKind">软件</span><span>资料数</span><span>可检索卡片数</span></div>
+  <div id="libraries" role="group" aria-label="选择子库与案例"></div>
+  <p class="caption" id="scope"></p>
+</div>
+<article class="gallery" id="caseReader" aria-labelledby="cardTitle">
+  <div class="subhead">
+    <h3 id="viewName"></h3>
+    <div id="viewTabs" class="tabs" role="group" aria-label="阅读知识卡片或核对原文"></div>
+  </div>
+  <h4 id="cardTitle"></h4>
+  <p class="card-question"><span>示例提问</span> <q id="viewQuestion"></q></p>
+  <div id="reading" role="region" aria-live="polite" aria-atomic="true"></div>
+  <button type="button" id="cardCitation" aria-controls="reading"><svg aria-hidden="true"><use href="#document"/></svg><span></span><b>核对原文 →</b></button>
+  <div class="viewer-disclosure">
+    <details id="viewerDetails">
+      <summary><svg aria-hidden="true"><use href="#search"/></svg>查看 Demo Viewer 检索示例<svg aria-hidden="true"><use href="#disclose"/></svg></summary>
+      <div class="viewer-content">
+        <p id="viewerNote"></p>
+        <div id="viewerTabs" class="tabs" role="group" aria-label="切换 Demo Viewer 检索步骤"></div>
+        <div id="viewImage"></div>
+        <p id="viewerCaption" aria-live="polite"></p>
+      </div>
+    </details>
+    <a id="relatedTrace" href="#celestia">同主题执行轨迹 ↗</a>
+  </div>
+</article>
+</div>
+<p class="caption library-note">每个子库展示一张示例卡片。模型在评测中查到了什么、如何使用，见<a href="#traces">轨迹对比</a>。</p>
+</div></section>
+<section class="block dark" id="harness">
+<div class="wrap">
+<div class="kicker"><span></span>AGENT HARNESS</div>
+<h2>任务执行中的检索与验证</h2>
+<p class="lead">Agent Harness 将智能体的问题发给 Demo Viewer，取回相关原文和配图。操作软件时，智能体可以对照手册调整设置，再检查界面变化。分析数据时，它可以参考示例修改代码，运行后检查输出。</p>
+<div class="loop">
+<div><b>了解任务</b><span>查看界面或数据</span></div><i></i>
+<div><b>发起检索</b><span>明确需要核对的条件</span></div><i></i>
+<div><b>查阅资料</b><span>核对原文与配图</span></div><i></i>
+<div><b>执行与检查</b><span>核对结果，按需追问</span></div>
+</div>
+<div class="hcase split">
+<div><div class="eyetag">QGIS · 道路中心线</div>
+<h3>共享节点与路网连通性</h3>
+<p>路段在画面上相交，未必能让路径规划算法找到通路。第二次检索返回的路口示意图标出了四条路段共用的节点。6.1-terra 据此把相接路段的端点坐标设为相同值，写入 QGIS 图层。</p>
+<blockquote lang="en">“can snap adjoining centerlines into a connected network”<a href="https://dbishal13.github.io/Road-Centerline/" target="_blank" rel="noreferrer">Road Centerline · 第 2 次检索，排名第 1</a></blockquote>
+<div class="outcome"><strong>0.9775</strong><span>路网整体连通<br>路径相似度（APLS）高于 0.88</span></div>
+</div>
+<div><div id="roadImg"></div><div class="subhead"><div class="tabs" aria-label="路网案例画面" id="roadTabs"></div><span class="caption">OSWorld-Science · 6.1-terra</span></div></div>
+</div>
+</div></section>
+<section id="results" aria-labelledby="resultsHeading">
+<div class="benchbar">
+  <div class="wrap benchlinks" role="navigation" aria-label="评测集导航">
+    <h2 id="resultsHeading">评测结果</h2>
+    <a href="#scienceboard" aria-current="location">ScienceBoard<span class="nav-wide">-Verified</span></a>
+    <a href="#hybio">HyBioBench</a>
+    <a href="#search-vs-recall"><span class="nav-wide">在线与离线检索</span><span class="nav-small">检索对照</span></a>
+    <a href="#turns">回合数</a>
+  </div>
+</div>
+<section class="block" id="scienceboard" aria-label="ScienceBoard-Verified"><div class="wrap">
+<div class="kicker"><span></span>6 款科研软件 · 168 项任务</div>
+<h2 id="sbHeadline">9 组对照中，<span>任务通过率均有提升</span></h2>
+<p class="lead" id="sbLead">三种模型各评测三轮，启用检索后每组多通过 2 至 6 项任务。两种设置各 1,512 次尝试，整体通过率从 83.99% 提升至 85.98%，合计多通过 30 次。</p>
+<div class="board-scope" id="texstudio">
+  <h3 id="benchTitle">不同模型的通过率对比</h3>
+  <label>对比范围<select id="sbScope" aria-controls="models benchTitle benchNote breakChart"><option value="All">全部软件</option></select></label>
+</div>
+<p class="bench-note" id="benchNote" aria-live="polite">每个模型在每种设置下均尝试 504 次。选择模型，查看各轮次或各软件的通过率。</p>
+<div class="bench split">
+<div><div class="legend compare"><span>无检索</span><span>启用检索</span></div>
+<div class="model-cards" id="models" role="group" aria-label="选择模型查看各软件表现"></div></div>
+<div class="breakdown">
+<div class="subhead"><h3 id="breakTitle"></h3><div class="tabs" id="breakTabs" aria-label="通过率对比维度"></div></div>
+<div class="bench-chart" id="breakChart"></div><p class="caption" id="breakNote"></p>
+</div></div>
+<aside class="insights" aria-labelledby="sb-analysis">
+<h3 id="sb-analysis">检索对操作选择与执行稳定性的影响</h3>
+<ul class="brief-list" id="finding">
+<li><b>三轮均通过的模型与任务组合净增 17 个。</b>三个模型各测 168 题，共 504 个组合。启用 RAG 后，三轮均通过的组合从 396 个增至 413 个。</li>
+<li><b>相同的操作指引在三个模型上均有效。</b>手册帮模型区分相似的光照预设，教程补齐了选中星系后前往目标的步骤。三种模型各测三轮，<a href="#ambient-light" data-story="2">环境光设置</a>和<a href="#celestia" data-story="0">星系导航</a>分别从 1/9 和 4/9 提升至 9/9。</li>
+<li><b>检索改变了模型的操作路径。</b>同样是查找<a href="#traces" data-story="1">删除变量</a>的入口，HY4 从三轮均未通过变为三轮均通过，原本就能完成任务的 6.1-sol 则能直接定位按钮。<a href="#oblique-cylinder" data-story="3">三维绘图</a>中，HY4 借用球面示例的写法，省去了拆分方程的步骤。</li>
+</ul>
+</aside>
+<details id="more"><summary>查看逐轮成绩与各软件的通过率</summary><div id="raw"></div></details>
+</div></section>
+<section class="block" id="hybio" aria-label="HyBioBench"><div class="wrap">
+<div class="kicker"><span></span>生物医学 · 13 道核心题 · 每题 3 轮</div>
+<h2 id="bioHeadline">三种模型合计<span>多通过 7 次</span></h2>
+<p class="lead" id="bioLead">两种设置各 117 次尝试。启用 RAG 后，整体通过率从 <b>75.21% 提升至 81.20%</b>（88 → 95 次）。6.1-sol 和 6.1-terra 分别多通过 3 次和 4 次，6.2-sol 保持 84.62%。</p>
+<div class="board-scope">
+  <h3 id="bioBenchTitle">不同模型的通过率对比</h3>
+  <label>对比范围<select id="bioScope" aria-controls="bioModels bioBenchTitle bioBenchNote bioBody"><option value="All">全部任务</option></select></label>
+</div>
+<p class="bench-note" id="bioBenchNote" aria-live="polite">13 道核心题，每题重复 3 轮，每个模型在每种设置下各尝试 39 次。选择模型，查看各轮次或各任务的通过率。</p>
+<div id="bioFocus">
+<div class="bench split">
+<div><div class="legend compare"><span>无检索</span><span>启用检索</span></div>
+<div class="model-cards" id="bioModels" role="group" aria-label="选择 HyBioBench 模型"></div></div>
+<div class="breakdown">
+<div class="subhead"><h3 id="byTaskTitle" aria-live="polite"></h3><div id="bioView" class="tabs" aria-label="通过率对比维度"></div></div>
+<div class="bench-chart" id="bioBody"></div><p class="caption" id="bioChartNote"></p>
+</div></div>
+<aside class="insights" aria-labelledby="bio-analysis">
+<h3 id="bio-analysis" aria-live="polite">6.1-sol · 批次校正与图像配准</h3>
+<p class="obs-hb-label">达标题数（共 13 题）· 无检索 → 启用检索</p>
+<div id="solFindings"><div class="obs-hb" aria-label="13 道题中达到各标准的题目数，无检索与启用检索对比"><div><span>至少一轮</span><b>11 <i>→</i> <em>11</em></b></div><div><span>至少两轮</span><b>9 <i>→</i> <em>11</em></b></div><div><span>三轮均通过</span><b>8 <i>→</i> <em>9</em></b></div></div>
+<ul class="brief-list">
+<li><b>三轮均通过的题数增加。</b>至少一次成功的题数都是 11 道。启用 RAG 后，能连续三轮通过的题目从 8 道增至 9 道。</li>
+<li><b>检索结果为方法验证提供了依据。</b>在<a href="#multiome" id="toMultiome">单细胞整合</a>中，模型用两次验证决定是否保留校正方案。在<a href="#spatial-case" id="toSpatial">空间标注</a>中，模型借助文档核对配准条件，三轮的脑区 F1 均高于无检索组。</li>
+</ul></div>
+<div id="terraFindings" hidden><div class="obs-hb" aria-label="13 道题中达到各标准的题目数，无检索与启用检索对比"><div><span>至少一轮</span><b>12 <i>→</i> <em>13</em></b></div><div><span>至少两轮</span><b>9 <i>→</i> <em>11</em></b></div><div><span>三轮均通过</span><b>6 <i>→</i> <em>7</em></b></div></div>
+<ul class="brief-list">
+<li><b>13 道任务均至少通过一轮。</b>启用 RAG 后，三轮均通过的题数从 6 道增至 7 道。</li>
+<li><b>检索帮助模型选择特征和验证方法。</b>在<a href="#pgx" id="toPgx">酶变异功能预测</a>中，6.1-terra 提问时没有指定指标名，检索到特征向量中心性后将它用于最终预测。在<a href="#admet" id="toAdmet">分子性质预测</a>中，检索到的规则用于验证候选方案。</li>
+</ul></div>
+<div id="sol62Findings" hidden><div class="obs-hb" aria-label="13 道题中达到各标准的题目数，无检索与启用检索对比"><div><span>至少一轮</span><b>13 <i>→</i> <em>13</em></b></div><div><span>至少两轮</span><b>12 <i>→</i> <em>11</em></b></div><div><span>三轮均通过</span><b>8 <i>→</i> <em>9</em></b></div></div>
+<ul class="brief-list">
+<li><b>整体通过率保持在 84.62%。</b>两组均通过 33/39 次。启用检索后，4 道题各多通过 1 次，另 3 道题合计少通过 4 次。<button type="button" id="seeSol62Tasks" aria-controls="bioBody">查看逐题对照</button></li>
+<li><b>三轮均通过的题数从 8 道增至 9 道。</b>无检索时恰好通过两轮的 4 道题中，有 3 道在启用检索后三轮均通过。在全部 13 道题中，至少通过两轮的题数净减 1 道。</li>
+</ul></div>
+</aside>
+<details id="bioMore"><summary>查看逐轮成绩</summary><div id="bioRaw"></div></details>
+</div>
+</div></section>
+<section class="block" id="search-vs-recall" aria-labelledby="sourceTitle">
+<div class="wrap">
+  <div class="study-heading">
+    <div class="kicker"><span></span>ScienceBoard-Verified · 6.1-terra</div>
+  </div>
+  <h2 id="sourceTitle"><span>在线搜索</span><wbr><span>与离线检索对比</span></h2>
+  <p class="lead">在相同的 168 道任务上，6.1-terra 无检索时的通过率为 85.52%，在线搜索时为 84.72%。使用 DemoCUA 离线知识库时，<b>通过率达到 86.90%（438/504），三轮均领先</b>。</p>
+  <div class="study-board">
+    <div class="study-toolbar">
+      <div class="tabs" id="sourceRuns" role="group" aria-label="选择对照轮次">
+        <button type="button" aria-pressed="true">合计</button>
+        <button type="button" aria-pressed="false">第 1 轮</button>
+        <button type="button" aria-pressed="false">第 2 轮</button>
+        <button type="button" aria-pressed="false">第 3 轮</button>
+      </div>
+      <span id="sourceN"></span>
+    </div>
+    <div class="study-pair">
+      <figure class="study-rates">
+        <figcaption><h3>任务通过率</h3><span>与无检索相比 · pp 表示百分点</span></figcaption>
+        <div id="sourceRates"></div>
+      </figure>
+      <figure class="study-turns">
+        <figcaption><h3>平均回合数</h3>
+          <div class="study-legend"><span>操作与作答</span><span>主动检索</span></div>
+        </figcaption>
+        <div id="sourceTurns"></div>
+      </figure>
+    </div>
+    <p id="sourceContrast" aria-live="polite" aria-atomic="true"></p>
+  </div>
+  <div class="study-read" id="search-analysis">
+    <h3>实测示例证实 KAlgebra 支持隐式方程绘图</h3>
+    <p>我们让模型在 KAlgebra 中画球面、单叶双曲面和斜圆柱面，每种画三次。我们对比了两组模型每次绘图前最先看到的 5 条检索结果。</p>
+    <p>在线组的 9 次尝试中，有 3 次搜到的全是<b>同一手册首页的 5 种语言版本</b>。离线组每次只看到 1 条首页，其余 4 条来自文档正文、源码或实测示例。</p>
+    <p>DemoCUA 建库时会合并重复段落，补充手册里没有的实测示例。检索时，Demo Viewer 同时匹配关键词和语义，把与问题最相关的段落排在前面。</p>
+    <p>以画球面为例，按手册介绍的方法，上下两半要分开画。离线检索找到的示例表明，在 KAlgebra 22.12.3 中，输入一个隐式方程 <code>x² + y² + z² = 4</code> 就能<b>画出整个球面</b>。</p>
+    <div class="study-mechanism">
+      <figure class="study-sources">
+        <figcaption>首次检索结果的来源分布</figcaption>
+        <div class="mix-key"><span>手册首页</span><span>文档正文</span><span>源码与示例</span></div>
+        <div class="mix-row">
+          <b>在线搜索</b>
+          <div class="mix-track" role="img" aria-label="在线搜索共 45 条，手册首页 34 条，文档正文 11 条，源码与示例 0 条">
+            <span style="flex:34">34</span><span style="flex:11">11</span>
+          </div>
+        </div>
+        <div class="mix-row">
+          <b>离线检索</b>
+          <div class="mix-track" role="img" aria-label="离线检索共 45 条，手册首页 9 条，文档正文 15 条，源码与示例 21 条">
+            <span style="flex:9">9</span><span style="flex:15">15</span><span style="flex:21">21</span>
+          </div>
+        </div>
+        <p>三道题各做三次，每次取 5 条，每组共 45 条。在线组有 <b>34 条</b>是手册首页。离线组有 <b>21 条</b>来自源码或绘图示例。</p>
+      </figure>
+      <figure class="study-first">
+        <figcaption>首次输入的公式与任务结果</figcaption>
+        <table aria-label="KAlgebra 三道曲面题的首次输入、通过次数和平均回合数">
+          <thead><tr><th scope="col">检索方式</th><th scope="col">首个公式<wbr>是隐式方程</th><th scope="col">通过次数</th><th scope="col">平均回合</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">无检索</th><td><span class="study-first-bar"><i style="--fraction:55.5556%" aria-hidden="true"></i>5/9</span></td><td>6/9</td><td>9.11</td></tr>
+            <tr><th scope="row">在线搜索</th><td><span class="study-first-bar"><i style="--fraction:11.1111%" aria-hidden="true"></i>1/9</span></td><td>1/9</td><td>17.44</td></tr>
+            <tr><th scope="row">离线检索</th><td><span class="study-first-bar"><i style="--fraction:100%" aria-hidden="true"></i>9/9</span></td><td>9/9</td><td>7.78</td></tr>
+          </tbody>
+        </table>
+        <p>在线组只有 1 次先用了隐式方程，也只有这次通过。离线组 <b>9 次都先用了隐式方程，最终全部通过</b>。</p>
+      </figure>
+    </div>
+    <p class="study-pivot">球面题的三轮首次检索中，半径为 2 的实测示例都排在<b>第 3 位</b>。模型三次都在<b>第 2 回合</b>输入了同样形式的方程，只调整了右侧的常数。</p>
+  </div>
+  <details id="sphereStudy" class="study-case" open>
+    <summary>
+      <span class="study-task">KAlgebra · 绘制球面</span>
+      <span class="study-outcomes">通过次数　在线搜索 <b>0/3</b>　离线检索 <b>3/3</b></span>
+      <span class="study-open">对比轨迹<svg aria-hidden="true"><use href="#disclose"/></svg></span>
+    </summary>
+    <div class="study-taskbar">
+      <p lang="en">Plot a sphere with diameter 2√2 and origin (0, 0, 0) in KAlgebra.</p>
+      <div class="study-frame-tools">
+        <span>第 2 轮</span>
+        <div class="tabs" id="sphereFrames" role="group" aria-label="对照两个时间点">
+          <button type="button" aria-pressed="true">第 5 回合</button>
+          <button type="button" aria-pressed="false">最终画面</button>
+        </div>
+      </div>
+    </div>
+    <p class="study-hit-label">第 2 轮 · 第一次检索的前 5 条结果，按原顺序列出摘要</p>
+    <div class="study-comparison">
+      <div class="study-route">
+        <h4>在线搜索<small>前五条中有四条是手册首页</small></h4>
+        <p>只有<a href="https://docs.kde.org/stable_kf6/en/kalgebra/kalgebra/three-D-graphs.html" target="_blank" rel="noreferrer">第 4 条</a>讲了怎么画图。模型照着手册写了一个公式，但这个公式只能画出上半球。</p>
+        <ol class="study-hits" aria-label="第 2 轮首次在线搜索的前五条">
+          <li class="home-hit">手册首页 · 英语</li>
+          <li class="home-hit">手册首页 · 德语</li>
+          <li class="home-hit">手册首页 · 加泰罗尼亚语</li>
+          <li>三维绘图 · 显式函数</li>
+          <li class="home-hit">手册首页 · 荷兰语</li>
+        </ol>
+        <div class="study-code"><small>第 4 回合 · 第一次输入</small><code>(x,y)-&gt;sqrt(2-x^2-y^2)</code></div>
+        <figure class="study-frame" id="sphereWeb"><div></div><figcaption aria-live="polite"></figcaption></figure>
+        <p>软件报错后，模型改用参数方程。第 16 回合，屏幕上出现了球面，但模型提交的方程没有通过评测检查。</p>
+      </div>
+      <div class="study-route">
+        <h4>离线检索<small>实测方程三轮均排第 3</small></h4>
+        <p>示例里的球半径为 2，题目要求的球半径为 √2。方程右边是半径的平方，所以模型只需把 <b>4 改成 2</b>。</p>
+        <ol class="study-hits" aria-label="第 2 轮首次离线检索的前五条">
+          <li>隐式球面、螺旋线与参数曲面</li>
+          <li class="home-hit">手册首页</li>
+          <li class="action-hit">实测示例 · 用一个方程画出半径为 2 的球面</li>
+          <li>KDE UserBase · KAlgebra 使用指南</li>
+          <li>Analitza 源码 · 曲面绘图测试</li>
+        </ol>
+        <div class="study-code"><small>首次检索示例 → 第 2 回合输入</small><code>x*x+y*y+z*z=<b>4</b> <span>→</span> x*x+y*y+z*z=<b>2</b></code></div>
+        <figure class="study-frame" id="sphereLocal"><div></div><figcaption></figcaption></figure>
+        <p>模型第一次输入就画出了完整球面。三轮都通过了方程检查，分别用了 6、5、5 个回合。</p>
+      </div>
+    </div>
+  </details>
+
+</div>
+</section>
+<section class="block" id="turns" aria-labelledby="turnTitle"><div class="wrap">
+<div id="sbTurns" class="turn-anchor" aria-hidden="true"></div>
+<h2 id="turnTitle">平均答题回合数</h2>
+<div class="turn-overview">
+ <div><h3>ScienceBoard-Verified</h3><div id="sbTurnsSummary"></div></div>
+ <div><h3>HyBioBench</h3><div id="bioTurnsSummary"></div></div>
+</div>
+<p class="caption">平均值包含未通过的尝试。两项评测对回合的定义不同，数值仅在同一评测集内比较。变化率按未舍入值计算。</p>
+<details id="sbTurnsDetails"><summary>ScienceBoard-Verified · 各软件回合数</summary>
+<div class="subhead"><h3>各软件的平均回合数</h3><div class="tabs" id="sampleTabs" aria-label="ScienceBoard 样本"></div></div>
+<div class="toolrow"><div class="legend compare"><span>无检索</span><span>启用检索</span></div><div class="tabs" id="turnModelTabs" aria-label="模型筛选"></div></div>
+<div id="turnBars"></div>
+<p id="turnStory" aria-live="polite"></p>
+<p class="caption" id="sbSample"></p>
+<details class="turn-matrix"><summary>查看各模型在六款软件上的平均回合数</summary><div id="sbTurnsByApp"></div></details>
+<div class="turn-ledger split"><div>
+<h3>全部模型的回合分布</h3>
+<div class="budgetRow"><span>无检索</span><b id="baseTotal"></b></div><div class="budgetBase"><span></span></div>
+<div class="budgetRow"><span>启用检索</span><b id="ragTotal"></b></div>
+<div class="budgetRag"><span></span><span></span></div>
+<div class="legend budgetLegend"><span>非检索回合</span><span>主动检索回合</span></div>
+</div><div><h3 id="turnEfficiency"></h3>
+<p id="turnLedgerNote"></p>
+<p id="turnBalance"></p></div></div>
+</details>
+<details id="bioTurnsDetails"><summary>HyBioBench · 各轮次与各题回合数</summary>
+<div class="subhead"><h3>各轮次的平均回合数</h3><div class="tabs" id="bioTurnModels" aria-label="选择回合数对照模型"></div></div>
+<div id="bioTurnRounds"></div>
+<p id="bioEfficiency" class="caption"></p>
+<div class="toolrow"><h3>各题的平均回合数</h3><div class="legend compare"><span>无检索</span><span>启用检索</span></div></div>
+<div id="bioTurnTasks"></div>
+</details>
+</div></section>
+</section>
+<section class="block" id="traces">
+<span class="story-target" id="ambient-light"></span><span class="story-target" id="oblique-cylinder"></span><span class="story-target" id="zonal-stats"></span>
+<span class="story-target" id="celestia"></span><span class="story-target" id="multiome"></span><span class="story-target" id="spatial-case"></span>
+<span class="story-target" id="admet"></span><span class="story-target" id="pgx"></span>
+<div class="wrap">
+<div class="kicker"><span></span>TRAJECTORY COMPARISON</div>
+<h2>检索对智能体决策的影响</h2>
+
+<div id="traceTabs" class="wide-tabs" role="group" aria-label="选择对照任务"></div>
+<div id="contrast"></div>
+<details id="replayDetails"><summary><svg><use href="#play"/></svg>逐帧回放<span id="playCase"></span></summary>
+<div class="replay">
+<div class="theater"><div id="frame"></div>
+<div class="player"><button id="playBtn" aria-label="播放"></button><div id="scrub"></div><span id="position"></span></div></div>
+<div class="script"><div class="eyetag" id="traceMeta"></div><h3 id="traceTitle"></h3>
+<div id="steps"></div><div id="verdict"></div></div>
+</div>
+<div class="under"><span id="frameNote"></span><span id="traceSrc"></span></div>
+</details></div></section>
+<section class="block closing" id="findings"><div class="wrap">
+<div class="kicker"><span></span>TAKEAWAYS</div>
+<h2>主要发现与启示</h2>
+<p class="obs-lead">启用检索后，ScienceBoard 的整体通过率从 <b>83.99% 提升至 85.98%</b>，HyBioBench 从 <b>75.21% 提升至 81.20%</b>。在两个评测集的六组模型对照中，三轮均通过的任务数都有增加。</p>
+<ol class="conclusions" role="list"><li><article id="observation-1" aria-labelledby="finding-1">
+<span class="obs-tag" aria-hidden="true">01</span>
+<div class="obs-copy"><h3 id="finding-1">检索提高了任务执行的稳定性</h3>
+<p>在 ScienceBoard 上，新达到三轮均通过的 33 个模型与任务组合中，<b>27 个此前就成功过一两次</b>。对于需要反复执行的工作流，检索让模型更稳定地发挥已有能力。</p><button class="note-open" data-note="repeatability" aria-haspopup="dialog">查看六组对照</button></div>
+<figure class="obs-plot"><figcaption>ScienceBoard · 达标组合净增数</figcaption><div class="obs-row"><span>至少一轮</span><i style="--origin:0%;--start:0.00000%;--length:11.11111%"></i><strong>+2</strong></div><div class="obs-row"><span>至少两轮</span><i style="--origin:0%;--start:0.00000%;--length:61.11111%"></i><strong>+11</strong></div><div class="obs-row"><span>三轮均通过</span><i style="--origin:0%;--start:0.00000%;--length:94.44444%"></i><strong>+17</strong></div></figure></article></li>
+<li><article id="observation-2" aria-labelledby="finding-2">
+<span class="obs-tag" aria-hidden="true">02</span>
+<div class="obs-copy"><h3 id="finding-2">部分任务在多个模型上都受益于检索</h3>
+<p>在 HY4 无检索时未能三轮全过的 50 题中，有 23 题在检索后表现改善。<span>6.1-sol</span> 和 <span>6.1-terra</span> 在这 23 题上的合并通过率也提升了 <b>12.32 个百分点</b>，在其余 27 题上则没有净收益。</p><button class="note-open" data-note="obsProbe" aria-haspopup="dialog">查看跨模型分组</button></div>
+<figure class="obs-plot obs-delta"><figcaption>两个 6.1 模型的合并通过率变化</figcaption><div class="obs-legend"><span>按 HY4 分组</span><span>无检索</span><span>检索增幅（pp）</span></div><div class="obs-row"><span>有提升 · 23 题</span><span class="obs-base">76.1%</span><i style="--origin:20%;--start:20.00000%;--length:76.99375%"></i><strong>+12.32</strong></div><div class="obs-row negative"><span>未提升 · 27 题</span><span class="obs-base">48.1%</span><i style="--origin:20%;--start:4.56875%;--length:15.43125%"></i><strong>−2.47</strong></div><div class="obs-row"><span>已全过 · 118 题</span><span class="obs-base">97.0%</span><i style="--origin:20%;--start:20.00000%;--length:1.76250%"></i><strong>+0.28</strong></div></figure></article></li>
+<li><article id="observation-3" aria-labelledby="finding-3">
+<span class="obs-tag" aria-hidden="true">03</span>
+<div class="obs-copy"><h3 id="finding-3">混合检索与精排降低了对查询措辞的依赖</h3>
+<p>同一道题换三种说法，三种问法都能找到直接答案的题目占比从 <b>51% 升至 84%</b>。新达标的 73 道题中，60 道原本就有部分问法能命中。现在，换个说法也更容易找到同一条知识。</p><a href="#retrieval">对比四种检索方法</a></div>
+<figure class="obs-plot obs-query"><figcaption>三种问法均在前五条找到答案的题目占比</figcaption><div class="obs-row"><span>关键词检索</span><i style="--origin:0%;--start:0.00000%;--length:51.00000%"></i><strong>51%</strong></div><div class="obs-row"><span>完整检索方案</span><i style="--origin:0%;--start:0.00000%;--length:84.00000%"></i><strong>84%</strong></div><div class="obs-source">OSWorld-Science 开发集 · 200 题 × 3 种问法</div></figure></article></li>
+<li><article id="observation-4" aria-labelledby="finding-4">
+<span class="obs-tag" aria-hidden="true">04</span>
+<div class="obs-copy"><h3 id="finding-4">提前建库与优化排序有助于减少执行中的试错</h3>
+<p>每次检索最多返回 5 条结果。DemoCUA 提前合并重复内容、收录实测示例，再按任务对检索结果排序。在 ScienceBoard 上，<span>6.1-terra</span> 使用离线库比在线搜索<b>多通过 11 次</b>，平均每次尝试<b>少用 2.92 回合</b>。</p>
+<a href="#search-vs-recall">查看在线与离线检索对照</a></div>
+<figure class="obs-plot study-mini"><figcaption>每轮通过次数的变化（以无检索为基准）</figcaption>
+<div class="study-mini-key"><span>在线搜索</span><span>离线检索</span></div>
+<div id="sourceMiniPlot"></div>
+</figure></article></li>
+<li><article id="observation-5" aria-labelledby="finding-5">
+<span class="obs-tag" aria-hidden="true">05</span>
+<div class="obs-copy"><h3 id="finding-5">检索收益随模型版本而变化</h3>
+<p>在 <span>6.1-sol</span> 从检索中受益的 10 道题中，<span>6.2-sol</span> 无需检索就能在 <b>5 道题</b>上追平旧版启用检索后的成绩。<span>6.2-sol</span> 从检索中受益的 6 道题，<b>仅 2 道与旧版重合</b>。其余 4 道，旧版无需检索就能三轮全过。</p><div class="gap-links"><button class="note-open" data-note="obsVersion" aria-haspopup="dialog">查看 14 道题的对照</button><a class="to-private" href="#discussion">企业私有知识的检索价值</a></div></div>
+<figure class="obs-plot obs-shift" aria-label="6.1-sol 有 10 道受益题，6.2-sol 有 6 道，其中 2 道重合">
+<figcaption>ScienceBoard · 检索后通过次数增加的题目</figcaption>
+<div class="gap-grid" aria-hidden="true">
+<div class="gap-row"><span>6.1-sol</span><span class="gap-tiles"><i class="gain" title="Celestia · A-06"></i><i class="gain" title="Celestia · B-07"></i><i class="gain" title="Celestia · B-09"></i><i class="gain" title="Celestia · B-11"></i><i class="gain" title="Celestia · C-10"></i><i class="gain" title="ChimeraX · A-09"></i><i class="gain" title="KAlgebra · C-12"></i><i class="gain" title="TeXstudio · B-04"></i><i class="shared" title="ChimeraX · C-05"></i><i class="shared" title="ChimeraX · D-01"></i><i class="other" title="Celestia · B-05"></i><i class="other" title="GrassGIS · C-02"></i><i class="other" title="KAlgebra · C-14"></i><i class="other" title="KAlgebra · C-17"></i></span><b>10 题</b></div>
+<div class="gap-row"><span>6.2-sol</span><span class="gap-tiles"><i class="other" title="Celestia · A-06"></i><i class="other" title="Celestia · B-07"></i><i class="other" title="Celestia · B-09"></i><i class="other" title="Celestia · B-11"></i><i class="other" title="Celestia · C-10"></i><i class="other" title="ChimeraX · A-09"></i><i class="other" title="KAlgebra · C-12"></i><i class="other" title="TeXstudio · B-04"></i><i class="shared" title="ChimeraX · C-05"></i><i class="shared" title="ChimeraX · D-01"></i><i class="gain" title="Celestia · B-05"></i><i class="gain" title="GrassGIS · C-02"></i><i class="gain" title="KAlgebra · C-14"></i><i class="gain" title="KAlgebra · C-17"></i></span><b>6 题</b></div>
+</div>
+<div class="gap-legend"><span>仅一版受益</span><span>两版均受益 · 2 题</span></div>
+<div class="obs-source">每列代表一道题。162 题中有 14 题至少一个版本受益。</div>
+</figure></article></li>
+<li id="discussion"><article id="observation-6" aria-labelledby="finding-6">
+<span class="obs-tag" aria-hidden="true">06</span>
+<div class="obs-copy"><h3 id="finding-6">企业私有知识可能带来更持久的检索收益</h3>
+<p>基模升级可能逐渐补齐公开软件的操作知识。可每当企业修订内部规则，<b>新的知识缺口又会出现</b>。即使模型熟悉每个菜单，也很难仅凭界面推断最新约定。RAG 让模型在执行时就能查到当前适用的规则。</p><a href="#traces" data-story="1">查看公开软件中的类似案例 · KAlgebra</a></div>
+<aside class="obs-plot obs-hypo" aria-label="关于内部规则的可检验假设">
+<h4>企业报表归档周期变更</h4>
+<p>假设企业改用财务月归档，但软件仍默认按自然月生成报表。即使基模升级，查阅最新内部制度仍可能帮助智能体选对归档周期。</p>
+</aside></article></li></ol>
+</div></section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#overview"><img src="assets/mark.svg" alt="">DemoCUA</a><span>科研智能体 · 2026.12</span><button class="note-open">研究说明</button><a href="#overview">返回顶部</a></div></footer>
+<dialog id="notes" aria-labelledby="notesTitle">
+<div class="notes-bar"><div class="kicker"><span></span>RESEARCH NOTES</div><button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+<section id="notesMain"><h2 id="notesTitle">研究说明</h2>
+<p>首页展示各评测集中通过率提升最多的模型。增幅为启用检索前后的通过率之差，以百分点（pp）表示，按未舍入值计算。</p>
+<details><summary>资料库与采集效率</summary><p id="libraryNote"></p>
+<p>采集用时与覆盖率来自 OSWorld-Science 的两次独立建库实验。生物医学和地球科学的核心资料清单分别包含 11 套和 7 套资料。每轮先计算各套资料的章节收录比例，再对清单中全部资料等权取平均。覆盖率增幅以首轮为基准，按未舍入值计算。</p>
+<p>采集用时为首轮采集和三轮扩充的实测总时长。基础建库用时还包括生成知识卡片、建立关键词索引和发布资料库，后三项按每个领域 192 份样本估算。生成常见问法、建立向量索引、额外下载配图和传输文件的用时另计。</p></details>
+<details><summary>检索与排序</summary>
+<p>Demo Viewer 使用独立的检索索引，可从已发布的 Demo Library 重建。每次任务运行期间，资料库版本保持不变。</p>
+<p>四种方法使用相同的 600 次查询。生物医学与地球科学各 100 题，每题 3 种问法。两个领域的开发集索引分别包含 28,259 张和 12,930 张知识卡片，共 41,189 张。这些卡片单独统计，不计入 ScienceBoard 和 HyBioBench 资料库。</p>
+<p>前五条结果中至少有一段原文完整、能直接回答问题，即为命中。Recall@5 衡量查询的命中率。为检验不同表述下的检索稳定性，我们还统计了三种问法均命中的题目比例。</p>
+<p>Precision@5 衡量前五条结果中能直接作答或辅助判断的比例，重复内容只计一次，空位不计分。NDCG@5 同时考虑相关性和排序，越接近 1 越好。</p>
+<p>开发集上的多模型精排方案先结合上下文进行混合检索，再用 ColBERT 逐词匹配，结合 Qwen 和 BGE 的评分排序。与关键词检索逐次对照，两种方法共同命中 399 次，仅多模型精排命中 143 次，仅关键词检索命中 19 次，均未命中 39 次。多模型精排净增 124 次命中。</p></details>
+<details><summary>ScienceBoard-Verified 评测与评分</summary><p>3 个模型在无检索和启用检索两种设置下分别完成 3 轮评测，共 3,024 条轨迹。每轮包含 168 项任务，分布在 Celestia（33）、ChimeraX（28）、GRASS GIS（34）、KAlgebra（31）、Lean（26）和 TeXstudio（16）。每个模型在每种设置下的通过率按 504 次尝试计算。</p>
+<p>修复 MiKTeX 编译环境后，我们对 TeXstudio 的 C-03（修正图片路径）与 C-04（调整图片宽度）进行了复测。每种模型和检索设置均重复三轮。这两题的得分与回合数均取自 36 次复测，其余 166 题沿用原结果。</p>
+<p>复核自动评分判为错误的 116 条问答后，68 条内容正确、仅格式不同的回答计为通过。其中 59 条附带单位或量词，8 条附有不改变答案含义的解释，1 条仅有千分位分隔符差异。</p>
+<p>对于要求纯数字的题目，数值和精度一致且单位正确的回答也计为通过。数值或对象不符、需要舍入才能吻合的回答仍计为未通过。Lean 任务全部沿用原评分，超时或声明无法完成均不计分。</p></details>
+<details><summary>ScienceBoard-Verified 回合与检索</summary>
+<p>无检索和离线检索直接沿用主表中 6.1-terra 的两组结果。在线搜索另测同一批任务，采用相同评分规则。<button class="note-open study-more" data-note="sourceMethods">查看对照说明</button></p><p>主实验启用检索后，Agent Harness 收到首张截图时会自动向 Demo Viewer 查询一次，不占用操作回合。此后每次决策计一个回合，包括主动检索、等待和最终提交。每题上限为 50 回合，保留最近 30 轮上下文。每题最多查询 10 次（含首次自动查询），每次最多返回 5 段原文，总计不超过 6,000 个字符和 2 张配图。</p>
+<p>平均回合数默认包含所有尝试。选择「两组三轮均通过」时，只比较同一模型在两种设置下共六次尝试均通过的任务。每千回合通过次数等于通过总次数除以总回合数再乘以 1,000。</p>
+<p id="recallAccounting"></p></details>
+<details><summary>HyBioBench 评测设置</summary><p>GPT-6.1-sol、GPT-6.1-terra 和 GPT-6.2-sol 分别在无检索和启用检索两种设置下评测 13 道核心题，各取前三轮。每个模型每种设置 39 次尝试，三种模型合计 234 次。整体通过率按每种设置的 117 次尝试计算。其余 4 道专项题和独立追加的测试不计入汇总。</p>
+<p>两种设置按同一任务和轮次对照。各模型的图表独立计算，轨迹示例标明了实际执行任务的模型。</p>
+<p>每条有效的模型回复计一个答题回合。同一条回复的多个片段合并计数，纯文本回复和最终回答均计入，空消息和无有效输出的报错不计入。每千回合通过次数按有效回合总数计算，衡量回合利用效率。两个评测集对回合的定义不同，回合数不宜直接比较。</p>
+<p><b>6.1-sol</b> 两组的上下文和图像输入预算相同，检索组另设 600 秒的命令执行时限。第 2 轮表位预测中，检索组的原提交有效但未通过，更新后的提交通过。该轮通过数由 8/13 调整为 9/13，平均回合数按更新后的轨迹重算。</p>
+<p>单细胞多组学整合的两组均使用同一份重建数据。17 个文件中有 6 个与官方固定版本的校验值不同，该题成绩仅用于本次对照。每次提交须同时达到五项标准，按未舍入的分数判定。</p>
+<p>两组都进行了批次校正，所用方法不同。图中的误差降幅来自第 3 轮检索组的内部验证。模型对同一组对照样本进行了两次随机划分（随机种子为 10 和 20），分别计算校正前后的平均均方误差。该结果与最终评测分开报告。</p>
+<p><b>6.1-terra</b> 两组的命令执行时限均为 600 秒，运行日期和并发数不同。检索组另对分子性质预测和酶变异功能预测各追加 5 次测试，分别通过 2 次和 0 次。无检索组未做相同测试，这 10 次结果单独统计，不计入三轮对照。</p>
+<p><b>6.2-sol</b> 两组的命令执行时限均为 600 秒。每组保留评测汇总中的全部 39 次尝试。无检索组有 3 次无效提交，检索组有 1 次，均计为未通过。</p>
+<p>分子性质预测选取第 2 轮，展示检索到的知识如何用于验证候选方案。酶变异功能预测选取第 1 轮，追踪特征向量中心性从检索结果到最终提交的使用过程。</p>
+<p>第 1 轮第 87 回合的第 5 条检索结果来自 <a href="https://scikit-learn.org/stable/auto_examples/applications/wikipedia_principal_eigenvector.html" target="_blank" rel="noreferrer">scikit-learn 示例</a>，文档用 Wikipedia 的链接网络说明特征向量中心性。回放另用一张无权无向图解释<a href="https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.centrality.eigenvector_centrality.html" target="_blank" rel="noreferrer">指标原理</a>。图中分数按最高值归一化，仅用于说明节点间的差异。</p>
+<p>第 1 轮记录显示，模型先检索到该指标，随后在预测中使用了它。第 2 轮的检索结果中未见该指标的名称，模型仍使用了类似方法。这些记录不足以确定模型采用该指标的原因。两组评测比较的是完整方案，未单独测量这项指标对得分的贡献。</p></details>
+<details><summary>知识卡片与原文</summary><p>两个资料库各选 6 个示例，均未计入开发集的 600 次查询。知识卡片用中文概括材料，原文保留引文、代码或实测记录。行号以库内版本为准。GRASS GIS 卡片将手册中的两列命令简化为一列。KAlgebra 的计算结果来自实测，源码链接用于核对软件实现。</p>
+<p>每组截图都记录了 Demo Viewer 中的一次示例查询。搜索词由演示者选定，排名只对应当次查询。截图与正文引用不同卡片时，页面会单独注明。</p></details>
+<details><summary>轨迹与来源</summary><p>桌面关键帧来自 ScienceBoard-Verified 和 OSWorld-Science 开发集的实际操作记录。HyBioBench 按模型有效回复编号，摘录检索结果、后续操作与分项得分。对照轨迹选取同一任务、同一轮次的两次独立运行，未固定相同的随机种子。案例用于说明执行过程，整体表现以全部参评任务的统计为准。</p></details>
+</section>
+<section id="sourceMethods" hidden>
+<h2 id="sourceMethodsTitle">在线搜索与离线检索的评测设计</h2>
+<p>我们用 6.1-terra 测试了三种设置。无检索组独立作答，在线组实时搜索指定的公开文档网站，离线组查询预先建好的 Demo Library。三组都做同样的 168 道 ScienceBoard-Verified 任务，每道做三次，每组共 504 次。每次最多 50 回合，两个检索组最多各查 10 次。</p>
+<h3>评分规则</h3>
+<p>三组沿用主表的评分规则。答案内容和精度正确，仅因单位、量词、额外解释或千分位分隔符被判错的，我们改判为通过。无检索组补回 10 次，在线组补回 9 次，离线组补回 8 次。Lean 保留原判。</p>
+<h3>数据来源与回合计数</h3>
+<p>无检索组（431/504）和离线组（438/504）沿用主实验的 TeXstudio 复测和格式复核。离线组在首帧自动检索一次，占用一次检索额度，不占操作回合。此后主动查询每次计一回合。在线组的每次查询都由模型发起，计一回合。两组的提示语、资料范围和检索时机不同，比较反映整套方案的效果。各轮未固定相同随机种子。</p>
+<h3>通过率与回合数的差异及置信区间</h3>
+<p>离线组的通过率比在线组高 2.18 个百分点，95% 置信区间为 −0.60 至 +5.16 个百分点。平均每次尝试少用 2.92 回合，95% 置信区间为少用 2.26 至 3.56 回合。我们按题配对重采样 20,000 次，保留每道题在两组中的三轮结果。</p>
+<p>平均回合数包含所有尝试，各项分别四舍五入。离线组共少用 1,472 回合，其中主动检索少用 752 回合，操作与作答少用 720 回合。只看两组都连续三轮通过的 135 道题，在线组共用 3,691 回合，离线组共用 2,762 回合。</p>
+<h3>首次检索中的手册首页重复情况</h3>
+<p>KAlgebra 共 31 道题，每组尝试 93 次。我们逐次查看第一次检索的结果，把不同语言和版本的同一本手册首页算作同一页。在线组有 81 次看到重复首页。离线组每次最多看到 1 条首页。</p>
+<h3>三道曲面绘图题的统计口径</h3>
+<p>A-03、C-14 和 C-17 都无法用单个 z = f(x, y) 表示完整曲面。每组 9 次尝试，每次取首次检索的前 5 条结果。文档正文包括手册章节、文档源文件和 KDE 社区指南。离线组的 21 条源码与示例中，6 条来自程序源码，15 条来自绘图示例或实测记录。分类仅表示来源。</p>
+<p>我们分别记录模型最先输入的公式和最终评分。球面题 C-14 还会检查输入的方程。三道曲面题上，离线组共用 70 回合，在线组共用 157 回合。离线组平均少用 55% 的回合。作为对照，两道能用 z = f(x, y) 画出的平面题（C-15、C-16），三组都是 6 次全部通过。</p>
+</section>
+<section id="repeatability" hidden>
+<h2 id="repeatTitle">三轮均通过的任务数</h2>
+<p>每个模型单独统计，同一任务在同一设置下三轮都通过，计为 1 题。</p>
+<div class="scroll-table"><table aria-labelledby="repeatTitle">
+<thead><tr><th scope="col">模型</th><th scope="col">无检索</th><th scope="col">启用检索</th><th scope="col">净增</th></tr></thead>
+<tbody>
+<tr><th colspan="4" scope="rowgroup">ScienceBoard-Verified · 168 项任务</th></tr>
+<tr><th scope="row">HY4</th><td>118</td><td>124</td><td>+6</td></tr>
+<tr><th scope="row">GPT-6.1-sol</th><td>142</td><td>146</td><td>+4</td></tr>
+<tr><th scope="row">GPT-6.1-terra</th><td>136</td><td>143</td><td>+7</td></tr>
+</tbody>
+<tbody>
+<tr><th colspan="4" scope="rowgroup">HyBioBench · 13 道核心题</th></tr>
+<tr><th scope="row">GPT-6.1-sol</th><td>8</td><td>9</td><td>+1</td></tr>
+<tr><th scope="row">GPT-6.1-terra</th><td>6</td><td>7</td><td>+1</td></tr>
+<tr><th scope="row">GPT-6.2-sol</th><td>8</td><td>9</td><td>+1</td></tr>
+</tbody>
+</table></div>
+</section>
+<section id="obsProbe" hidden>
+<h2 id="probeTitle">按 HY4 表现分组的跨模型对照</h2>
+<p>仅按 HY4 的成绩变化分组。6.1-sol 与 6.1-terra 各测三轮，表中为合计通过次数 / 尝试次数。</p>
+<div class="scroll-table"><table aria-labelledby="probeTitle">
+<thead><tr><th scope="col">HY4 分组</th><th scope="col">无检索</th><th scope="col">启用检索</th><th scope="col">增幅</th></tr></thead>
+<tbody><tr><td>有提升 · 23 题</td><td>105/138</td><td>122/138</td><td>+12.32 pp</td></tr>
+<tr><td>未提升 · 27 题</td><td>78/162</td><td>74/162</td><td>−2.47 pp</td></tr>
+<tr><td>原已全过 · 118 题</td><td>687/708</td><td>689/708</td><td>+0.28 pp</td></tr></tbody></table></div>
+</section>
+<section id="obsVersion" hidden>
+<h2 id="versionTitle">检索后通过次数增加的 14 道题</h2>
+<p>两版均排除 6 道格式复核题，比较其余 162 题。点击题号可查看英文原题。表中为三轮通过次数<span>（无检索 → 启用检索）</span>。</p>
+<div class="scroll-table"><table aria-label="至少一个版本从检索中受益的 14 道题"><thead><tr><th scope="col">软件 · 题号</th><th scope="col">6.1-sol</th><th scope="col">6.2-sol</th></tr></thead><tbody>
+<tr><th colspan="3" scope="rowgroup">仅 6.1-sol 受益 · 8 题</th></tr>
+<tr><th scope="row"><button type="button" class="question-button" aria-expanded="false" data-task="Celestia/A-06">Celestia · A-06</button></th><td>1 → 3</td><td>3 → 3</td></tr>
+<tr><th scope="row"><button type="button" class="question-button" aria-expanded="false" data-task="Celestia/B-07">Celestia · B-07</button></th><td>0 → 3</td><td>3 → 3</td></tr>
+<tr><th scope="row"><button type="button" class="question-button" aria-expanded="false" data-task="Celestia/B-09">Celestia · B-09</button></th><td>2 → 3</td><td>0 → 0</td></tr>
+<tr><th scope="row"><button type="button" class="question-button" aria-expanded="false" data-task="Celestia/B-11">Celestia · B-11</button></th><td>0 → 1</td><td>1 → 1</td></tr>
+<tr><th scope="row"><button type="button" class="question-button" aria-expanded="false" data-task="Celestia/C-10">Celestia · C-10</button></th><td>2 → 3</td><td>3 → 3</td></tr>
+<tr><th scope="row"><button type="button" class="question-button" aria-expanded="false" data-task="ChimeraX/A-09">ChimeraX · A-09</button></th><td>0 → 3</td><td>2 → 2</td></tr>
+<tr><th scope="row"><button type="button" class="question-button" aria-expanded="false" data-task="KAlgebra/C-12">KAlgebra · C-12</button></th><td>2 → 3</td><td>3 → 3</td></tr>
+<tr><th scope="row"><button type="button" class="question-button" aria-expanded="false" data-task="TeXstudio/B-04">TeXstudio · B-04</button></th><td>0 → 2</td><td>1 → 0</td></tr>
+</tbody><tbody>
+<tr><th colspan="3" scope="rowgroup">两版均受益 · 2 题</th></tr>
+<tr><th scope="row"><button type="button" class="question-button" aria-expanded="false" data-task="ChimeraX/C-05">ChimeraX · C-05</button></th><td>1 → 3</td><td>2 → 3</td></tr>
+<tr><th scope="row"><button type="button" class="question-button" aria-expanded="false" data-task="ChimeraX/D-01">ChimeraX · D-01</button></th><td>2 → 3</td><td>0 → 3</td></tr>
+</tbody><tbody>
+<tr><th colspan="3" scope="rowgroup">仅 6.2-sol 受益 · 4 题</th></tr>
+<tr><th scope="row"><button type="button" class="question-button" aria-expanded="false" data-task="Celestia/B-05">Celestia · B-05</button></th><td>3 → 3</td><td>2 → 3</td></tr>
+<tr><th scope="row"><button type="button" class="question-button" aria-expanded="false" data-task="GrassGIS/C-02">GrassGIS · C-02</button></th><td>3 → 3</td><td>2 → 3</td></tr>
+<tr><th scope="row"><button type="button" class="question-button" aria-expanded="false" data-task="KAlgebra/C-14">KAlgebra · C-14</button></th><td>3 → 3</td><td>2 → 3</td></tr>
+<tr><th scope="row"><button type="button" class="question-button" aria-expanded="false" data-task="KAlgebra/C-17">KAlgebra · C-17</button></th><td>3 → 3</td><td>2 → 3</td></tr>
+</tbody></table></div>
+<small>6.2-sol 的 ScienceBoard 自动评分仅用于版本对照，未计入主表。</small>
+</section>
+</dialog>
+<dialog id="lightbox" aria-label="查看大图">
+<div class="light-tools"><p></p><button id="zoomToggle" aria-pressed="false" aria-controls="zoomArea">原始尺寸</button><button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+<div id="zoomArea" tabindex="0" role="region" aria-label="查看原图，可滚动"><img alt=""></div>
+</dialog>
+</body></html>
